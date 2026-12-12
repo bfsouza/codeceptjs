@@ -1,14 +1,26 @@
 def runBrowser(String browser) {
     def compose = "docker compose -p codeceptjs-ci-${browser} -f docker/compose.yaml"
+    def report = "output/${browser}/jenkins.xml"
     try {
-        bat "if not exist output\\${browser} mkdir output\\${browser}"
-        def status = bat(returnStatus: true, script: "${compose} up --no-build --exit-code-from ${browser} ${browser}")
-        bat "${compose} cp ${browser}:/app/output/. output\\${browser}"
-        if (status != 0 || !fileExists("output/${browser}/jenkins.xml")) {
-            error("Testes ou relatório indisponíveis para ${browser}")
+        stage("${browser} - Tests") {
+            bat label: "Run ${env.SUITE} on ${browser}", script: "${compose} up --no-build --exit-code-from ${browser} ${browser}"
         }
     } finally {
-        bat "${compose} down"
+        try {
+            stage("${browser} - Results") {
+                bat label: "Prepare ${browser} output", script: "if not exist output\\${browser} mkdir output\\${browser}"
+                bat label: "Collect ${browser} results", script: "${compose} cp ${browser}:/app/output/. output\\${browser}"
+                if (!fileExists(report)) {
+                    error("Missing ${report}")
+                }
+                def summary = junit testResults: report
+                echo "[${browser}] Total ${summary.totalCount}, failed ${summary.failCount}, skipped ${summary.skipCount}"
+            }
+        } finally {
+            stage("${browser} - Cleanup") {
+                bat label: "Remove ${browser} container", script: "${compose} down"
+            }
+        }
     }
 }
 
@@ -98,7 +110,6 @@ pipeline {
             post {
                 always {
                     archiveArtifacts artifacts: 'output/**/*', allowEmptyArchive: true
-                    junit testResults: 'output/*/jenkins.xml', allowEmptyResults: currentBuild.currentResult == 'FAILURE'
                 }
             }
         }

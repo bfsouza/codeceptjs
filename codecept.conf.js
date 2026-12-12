@@ -12,6 +12,9 @@ exports.config = {
     }
   },
   noGlobals: true,
-  plugins: { screenshot: { enabled: true, on: 'fail' } },
+  plugins: {
+    screenshot: { enabled: true, on: 'fail' },
+    progress: { enabled: !!process.env.CI, require: './tests/progress.js' }
+  },
   name: 'codeceptjs'
 }
