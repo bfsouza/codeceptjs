@@ -2,7 +2,7 @@
 
 For OpenSpec workflows, run commands at the repository root with `npm --silent run spec -- <arguments>` in place of `openspec <arguments>`. This uses the pinned CLI without a global install. On Windows use CMD if PowerShell blocks npm.
 
-Read the relevant current requirements in `openspec/specs/` and any applicable change under `openspec/changes/`. A proposal describes intended behavior. Use the business examples to write all browser scenarios in Gherkin under `tests/features/`. Keep selector details in the Page Objects.
+Read the relevant current requirements in `openspec/specs/` and any applicable change under `openspec/changes/`. A proposal describes intended behavior. Define every test in Gherkin. Put browser features directly in `tests/features/` and browser-free quality features in `tests/features/quality/`. Register step files in the corresponding CodeceptJS configuration. Keep selector details in the Page Objects.
 
 Run `npm run spec:validate` for specification structure and execute the affected tests separately. Record both results in the change tasks before archiving. Write agent instructions, explanations, and project scenarios in English.
 

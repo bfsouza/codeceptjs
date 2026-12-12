@@ -9,6 +9,8 @@ Work from the repository root. Check `codecept.conf.js`, npm scripts, the releva
 
 ## Choose the test layer
 
+Write every scenario in Gherkin. For browser-free checks of the traceability matrix, use `tests/features/quality/traceability.feature`, register steps in `codecept.quality.conf.js`, and run `npm run quality:test`. Keep JavaScript test logic in step definitions and helpers.
+
 - For bookings, read `tests/features/group.feature` and `tests/steps/group.js`. Reuse existing phrases and parameters. Use a Scenario Outline for multiple inputs to the same rule. Include the distinguishing parameter in the title because stability reports group by feature and title.
 - For campaign checks, follow `tests/features/campaign.feature` and `tests/steps/campaign.js`. Inject `campaignPage` into the steps. Write all browser scenarios in Gherkin, including accessibility and responsive layout checks.
 - Register new pages in `include` and step files in `gherkin.steps`. Keep selectors in the page's `elements` map. Steps translate business language into page methods.
@@ -33,4 +35,4 @@ Scenario: Reduce an over-capacity request before review
 
 For analytics, verify the complete event, count, attribution, and absence of email. The demo publishes synchronously to `window.dataLayer`. If publishing becomes asynchronous, wait for a completion signal before checking for missing or duplicate events. Limit claims to what the test observes.
 
-Run `npm test` for all Gherkin scenarios. Check `npm run smoke` after tag changes. Verify that the new title runs and that no steps are undefined or scenarios skipped.
+Run `npm run quality` for browser-free checks and `npm test` for browser scenarios. Check `npm run smoke` after tag changes. Verify that the new title runs and that no steps are undefined or scenarios skipped.

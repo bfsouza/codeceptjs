@@ -3,7 +3,6 @@ const { parse } = require('espree')
 const { Parser, AstBuilder, GherkinClassicTokenMatcher, compile } = require('@cucumber/gherkin')
 const { IdGenerator } = require('@cucumber/messages')
 const { CucumberExpression, RegularExpression, ParameterTypeRegistry } = require('@cucumber/cucumber-expressions')
-const { config } = require('../codecept.conf')
 
 function stepExpressions(file) {
   const ast = parse(fs.readFileSync(file, 'utf8'), { ecmaVersion: 'latest', sourceType: 'commonjs', loc: true })
@@ -20,7 +19,7 @@ function stepExpressions(file) {
   return calls
 }
 
-function features() {
+function features(config) {
   const registry = new ParameterTypeRegistry()
   const definitions = config.gherkin.steps.flatMap(stepExpressions)
     .map(value => value instanceof RegExp
@@ -98,7 +97,10 @@ function report(result) {
 }
 
 if (require.main === module) {
-  const tests = features()
+  const tests = [
+    ...features(require('../codecept.conf').config),
+    ...features(require('../codecept.quality.conf').config)
+  ]
   console.log(tests.length + ' Gherkin scenarios with unambiguous steps')
   if (!process.argv.includes('--gherkin')) {
     const specs = fs.globSync('openspec/specs/*/spec.md').sort().map(file => ({ file, text: fs.readFileSync(file, 'utf8') }))
