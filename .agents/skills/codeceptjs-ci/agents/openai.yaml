@@ -1,4 +1,4 @@
 interface:
   display_name: "CodeceptJS · Pipeline"
-  short_description: "Valide Jenkins, Docker e relatórios por navegador"
-  default_prompt: "Use $codeceptjs-ci. Diagnostique por que o Jenkins não recebeu o XML de um dos navegadores."
+  short_description: "Validate Jenkins, Docker, and browser reports"
+  default_prompt: "Use $codeceptjs-ci to diagnose a missing browser report in Jenkins."

@@ -1,28 +1,28 @@
 ---
 name: codeceptjs-pom
-description: Mapeia elementos HTML nos Page Objects do projeto CodeceptJS. Use para adicionar telas, corrigir seletores, revisar os prefixos de data-test-id e eliminar CSS duplicado nos testes.
+description: Map HTML elements to CodeceptJS Page Objects. Use when adding screens, fixing selectors, reviewing data-test-id prefixes, or removing repeated CSS selectors from tests.
 ---
 
-# Mapeamento de telas
+# Map page elements
 
-Leia o HTML em `demo/` e os objetos em `tests/pages/`. A campanha usa `campaign.js`. A reserva e a revisão compartilham `group.html` e têm objetos separados. Preserve os atributos HTML `id`, `for`, ARIA e os eventos existentes.
+Inspect the HTML in `demo/` and the objects in `tests/pages/`. The campaign uses `campaign.js`. Booking and review share `group.html` and have separate objects. Preserve HTML `id`, `for`, ARIA attributes, and existing event handlers.
 
-## Identificação
+## Naming
 
-Use `data-test-id` no formato `prefixo-escopo-funcao`, em minúsculas e com hífens. Mantenha os nomes já usados. Cada identificador da demo está definido uma única vez no HTML e uma única vez no mapa da página responsável.
+Use lowercase, hyphenated `data-test-id` values following the pattern `prefix-scope-action`. Keep established names. Define each demo identifier once in HTML and once in the owning page's map.
 
-| Tipo | Prefixo |
+| Element | Prefix |
 | --- | --- |
-| Botão | btn- |
-| Campo de entrada | inp- |
+| Button | btn- |
+| Input | inp- |
 | Checkbox | chk- |
 | Select | sel- |
-| Formulário | frm- |
-| Seção | sec- |
+| Form | frm- |
+| Section | sec- |
 | Link | lnk- |
-| Texto | txt- |
-| Aviso ou status | msg- |
-| Valor do resumo | val- |
+| Text | txt- |
+| Alert or status | msg- |
+| Summary value | val- |
 
 ```js
 const { inject } = require('codeceptjs')
@@ -37,10 +37,10 @@ module.exports = {
 }
 ```
 
-Use chaves semânticas em camelCase. Em cenários e passos, chame ações ou verificações da página. Prefira os métodos de `I` que atendem à necessidade. Quando precisar da API do Playwright, use `page.locator(elements.reserveButton)`. O padrão de `getByTestId` é diferente do atributo adotado aqui. Mantenha as verificações de acessibilidade e de texto que fazem parte do requisito.
+Use semantic camelCase keys. Call page actions or checks from scenarios and steps. Prefer CodeceptJS actor methods when they cover the task. For native Playwright operations, use `page.locator(elements.reserveButton)`. The default attribute for `getByTestId` differs from this project's convention. Preserve accessibility and text assertions required by the feature.
 
-## Validação
+## Validation
 
-Com as dependências do projeto instaladas, execute `node .agents/skills/codeceptjs-pom/scripts/check-selectors.cjs` na raiz. Se estiver usando uma instalação pessoal da skill, use o caminho absoluto do script. O verificador compara o HTML estático da demo com os seletores literais do projeto e indica inconsistências. Para novos tipos de componente ou elementos gerados dinamicamente, confirme o DOM no navegador e ajuste a regra quando necessário.
+Run `npm run selectors:validate` from the project root after installing dependencies. The underlying script is `scripts/check-selectors.cjs` relative to this skill. It compares static demo HTML with literal test selectors. Inspect the rendered DOM for dynamic elements and adjust rules when introducing new component types.
 
-Execute o cenário afetado e, se os elementos forem compartilhados, `npm test`. A auditoria estática não verifica visibilidade nem comportamento.
+Run the affected scenario or `npm test` for shared elements. Static checks cannot establish visibility or behavior. Report findings in English.

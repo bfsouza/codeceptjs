@@ -1,20 +1,20 @@
 ---
 name: codeceptjs-stability
-description: Diagnostica flakiness, timeouts e falhas intermitentes de cenários CodeceptJS com Playwright. Use para comparar rodadas, investigar traces e corrigir sincronização ou contaminação de estado.
+description: Diagnose flaky CodeceptJS tests, timeouts, and intermittent Playwright failures. Use to compare repeated runs, inspect traces, and address synchronization issues or shared state.
 ---
 
-# Investigar uma falha intermitente
+# Investigate an intermittent failure
 
-Comece pelo primeiro erro da execução. Identifique revisão, navegador, cenário, entrada e ambiente. Consulte `tests/stability.js`, `tests/progress.js` e a configuração do helper. Preserve os artefatos existentes antes de repetir casos que escrevam no mesmo diretório.
+Start with the first error. Identify the revision, browser, scenario, input, and environment. Read `tests/stability.js`, `tests/progress.js`, and the helper configuration. Preserve existing artifacts before rerunning tests that write to the same directory.
 
-## Reproduzir e medir
+## Reproduce and measure
 
-- Para um caso específico, use `npm test -- --grep "trecho do título"`. Para a suíte repetida, use `npm run stability -- 3`. O argumento é o número de rodadas completas. A opção shuffle varia a ordem dos arquivos.
-- Em `output/stability-*/summary.json`, examine `browser`, `failed`, `mixed` e `scenarios[].states`. Para Docker, procure sob o diretório do navegador. Compare a mesma revisão e as mesmas entradas. Um resultado alternando passed e failed é candidato a flakiness. Falhas constantes precisam de reprodução e triagem. Estados missing ou skipped exigem conferir a coleta.
-- Cruze a rodada com `result.json`, `results.xml`, screenshots e trace. Para investigar localmente no PowerShell, use `$env:TRACE = '1'` na sessão de diagnóstico. Abra o ZIP real com `npx playwright show-trace caminho-do-zip`. Trate valores pessoais e tokens como dados sensíveis.
+- Run `npm test -- --grep "part of the title"` for one case or `npm run stability -- 3` for three full rounds. Shuffle varies the test file order.
+- Inspect `browser`, `failed`, `mixed`, and `scenarios[].states` in `output/stability-*/summary.json`. For Docker, look under the browser directory. Compare identical revisions and inputs. Mixed passed and failed states suggest possible flakiness. Reproduce consistent failures and check collection for missing or skipped results.
+- Compare each round with `result.json`, `results.xml`, screenshots, and traces. For a local PowerShell investigation, set `$env:TRACE = '1'` in the diagnostic session. Open the actual ZIP with `npx playwright show-trace path-to-zip`. Treat personal data and tokens as sensitive.
 
-## Corrigir a causa
+## Address the cause
 
-Com `restart: 'context'`, o navegador pode ser reutilizado e o contexto é renovado. Investigue arquivos, dados externos ou variáveis mutáveis que sobrevivam ao cenário. Confira o estado que realmente indica conclusão da ação. O auto-wait de clique não aguarda o resultado de uma requisição. Na versão instalada, `I.see` não repete a comparação de texto como uma asserção web do Playwright Test. Para mensagens assíncronas use `I.waitForText` com o elemento do mapa. Para um conjunto de valores exatos, consulte `tests/pages/review.js`.
+With `restart: 'context'`, tests receive fresh contexts while the browser can be reused. Investigate files, external data, and mutable state that survive a scenario. Identify the state that signals completion. Click actionability checks do not wait for an API result. The installed helper's `I.see` checks text once. For asynchronous messages, use `I.waitForText` with the mapped element. See `tests/pages/review.js` for exact values that must match together.
 
-Evite pausas fixas e retries que ocultem falhas. Repita o mesmo experimento após a correção. Informe falhas por rodada e por cenário, tamanho da amostra e incerteza restante. Uma amostra sem erros não garante estabilidade futura.
+Avoid fixed sleeps and retries that hide failures. Repeat the same experiment after the fix. Report failures by round and scenario, sample size, and remaining uncertainty in English. A clean sample cannot guarantee future stability.

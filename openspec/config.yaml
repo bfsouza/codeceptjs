@@ -1,6 +1,6 @@
 schema: spec-driven
 context: |
-  Write requirements and executable scenarios in English. Explain changes to Bruno in Portuguese.
+  Write requirements, executable scenarios, and explanations in English.
   The workshops are local simulations. Distinguish observed UI and dataLayer behavior from real integrations.
 rules:
   specs:

@@ -1,21 +1,21 @@
 ---
 name: codeceptjs-ci
-description: Integra e diagnostica testes CodeceptJS no Jenkins Windows, Docker Compose e GitHub Actions deste projeto. Use para configurar suítes, execução paralela, builds agendados ou publicação JUnit.
+description: Integrate and troubleshoot CodeceptJS on Windows Jenkins, Docker Compose, and GitHub Actions. Use for suite selection, parallel execution, scheduled builds, and JUnit reporting.
 ---
 
-# Validar o fluxo de CI
+# Verify the CI workflow
 
-Consulte `jenkins/Jenkinsfile`, `docker/compose.yaml`, `docker/stability.yaml`, `docker/Dockerfile`, `package.json` e o workflow em `.github/workflows/` conforme a alteração. O job Pipeline lê `jenkins/Jenkinsfile` da main. Confirme a revisão realmente carregada no log.
+Read the relevant sections of `jenkins/Jenkinsfile`, `docker/compose.yaml`, `docker/stability.yaml`, `docker/Dockerfile`, `package.json`, and the workflow in `.github/workflows/`. The Pipeline job reads `jenkins/Jenkinsfile` from main. Confirm the checked-out revision in the log.
 
-## Modos de execução
+## Execution modes
 
-- Os scripts locais usam `npm` e `npx`. No Windows, se o PowerShell bloquear o shim, use o terminal configurado no projeto ou CMD. O job usa `bat`. A conta do serviço pode ter outro PATH e outro acesso ao Docker.
-- Para uma suíte comum, confira SUITE e BROWSER, inclusive os padrões no primeiro build. Com ALL, construa a imagem uma vez e preserve um projeto Compose por navegador. O comando `npm run docker` executa a matriz local no Windows. Não use o sucesso local como prova de execução no Jenkins.
-- Para estabilidade, confira o gatilho de horário, RUN_STABILITY, STABILITY_RUNS e a sobreposição de Compose. O agendamento usa dez rodadas nos três navegadores. Mudanças de gatilho precisam que o Jenkins carregue o Jenkinsfile atualizado.
-- Verifique a versão de Playwright do lockfile contra a imagem. Ao criar arquivos fora de demo e tests, confira o contexto e as instruções COPY. Para inspecionar a configuração use `docker compose -f docker/compose.yaml -f docker/stability.yaml config`.
+- Use `npm` and `npx` locally. If PowerShell blocks the npm shim, use the configured project terminal or CMD. Jenkins uses `bat`. The service account may have a different PATH and Docker permissions.
+- For normal runs, check SUITE and BROWSER, including first-build defaults. With ALL, build the image once and use a separate Compose project for each browser. Run `npm run docker` for the local Windows matrix. Verify Jenkins separately.
+- For stability runs, check the schedule, RUN_STABILITY, STABILITY_RUNS, and Compose override. The nightly job runs ten rounds on three browsers. Jenkins must load an updated Jenkinsfile before new triggers take effect.
+- Compare the Playwright lockfile version with the Docker image. When adding files outside demo and tests, check the build context and COPY instructions. Inspect the combined configuration with `docker compose -f docker/compose.yaml -f docker/stability.yaml config`.
 
-## Resultados
+## Results
 
-Diagnostique o primeiro comando que falhou antes de alterar o JUnit. Procure `output/jenkins.xml` no fluxo simples, `output/<browser>/jenkins.xml` no paralelo e `output/<browser>/stability-*/<rodada>/results.xml` nos builds de estabilidade. Preserve logs e relatórios antes do down. Confira falhas, ignorados e contagens por combinação de suíte e navegador. Um XML ausente precisa ficar visível.
+Check the earliest failed command before changing JUnit configuration. Look for `output/jenkins.xml` on single runs, `output/<browser>/jenkins.xml` on parallel runs, and `output/<browser>/stability-*/<round>/results.xml` on stability builds. Preserve logs and reports before Compose teardown. Check failures, skips, and counts for each suite and browser. Make missing reports visible.
 
-Ao validar falhas, diferencie falha do cenário, erro de infraestrutura e erro de publicação. Relate quais comandos foram executados e quais verificações ficaram pendentes. Mantenha o escopo do pedido ao publicar alterações, disparar jobs ou alterar o serviço.
+Distinguish test failures from infrastructure and publishing errors. Report commands and outstanding checks in English. Keep publishing, build triggers, and service changes within the scope of the request.

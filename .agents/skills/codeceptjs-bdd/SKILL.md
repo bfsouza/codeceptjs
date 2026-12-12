@@ -1,24 +1,25 @@
 ---
 name: codeceptjs-bdd
-description: Cria e revisa testes de negócio em CodeceptJS com Gherkin, Step Definitions, Page Objects e cenários clássicos. Use para cobrir regras, limites, conversão, consentimento ou campanhas da suíte de workshops.
+description: Create or review CodeceptJS business tests using Gherkin, step definitions, Page Objects, or classic scenarios. Use for workshop rules, boundaries, conversions, consent, and campaign attribution.
 ---
 
-# Do requisito ao cenário
+# Turn a requirement into a scenario
 
-Trabalhe na raiz do projeto. Consulte `codecept.conf.js`, os scripts npm e o fluxo em `demo/`. Preserve os nomes de negócio em inglês usados na suíte. Se a regra estiver ambígua, explicite o que está assumindo. Use o requisito como fonte do resultado esperado, evitando reproduzir o cálculo da aplicação.
+Work from the repository root. Check `codecept.conf.js`, npm scripts, the relevant OpenSpec requirements, and the flow in `demo/`. Write scenarios and explanations in English. State assumptions when a rule is unclear. Derive expected values from the business rule independently of the application calculation.
 
-## Escolha a camada
+## Choose the test layer
 
-- Para reservas, leia `tests/features/group.feature` e `tests/steps/group.js`. Reutilize frases e parâmetros existentes. Use `Scenario Outline` para a mesma regra com entradas diferentes e inclua o parâmetro distintivo no título. O relatório de estabilidade agrupa por feature e título.
-- Para validações técnicas da campanha, consulte `tests/campaign_test.js` e `tests/pages/campaign.js`. O padrão clássico recebe os objetos por injeção. Mantenha o cenário enxuto, com o resultado esperado visível.
-- Para uma nova tela, registre o Page Object em `include`. Registre arquivos de passos novos em `gherkin.steps`. Deixe os seletores no mapa `elements` da página. Os passos traduzem a linguagem de negócio em chamadas aos métodos.
-- Preserve o isolamento. Cada cenário prepara sua própria sessão. Marque `@smoke` quando a falha bloquear o fluxo essencial.
+- For bookings, read `tests/features/group.feature` and `tests/steps/group.js`. Reuse existing phrases and parameters. Use a Scenario Outline for multiple inputs to the same rule. Include the distinguishing parameter in the title because stability reports group by feature and title.
+- For technical campaign checks, follow `tests/campaign_test.js` and `tests/pages/campaign.js`. Inject Page Objects into classic scenarios and keep expected outcomes visible.
+- Register new pages in `include` and step files in `gherkin.steps`. Keep selectors in the page's `elements` map. Steps translate business language into page methods.
+- Give each scenario its own setup and a valid requirement tag. Use `@smoke` for essential flows whose failure blocks a release.
 
-## Exemplo de recuperação
+## Capacity recovery example
 
-O Background atual já abre a página. Estes passos reutilizam as definições existentes.
+The existing Background opens the booking page. Reuse the current recovery scenario when extending this flow.
 
 ```gherkin
+@REQ-BOOK-004
 Scenario: Reduce an over-capacity request before review
   When I choose 3 seats for "Evening"
   And I request a review
@@ -26,8 +27,10 @@ Scenario: Reduce an over-capacity request before review
   When I choose 2 seats for "Evening"
   And I request a review
   Then the review shows "Evening" for 2 seats with subtotal "$80.00", discount "$0.00" and total "$80.00"
+  When I confirm the booking
+  Then my confirmation shows "Evening" for 2 seats at "$80.00"
 ```
 
-Para analytics, verifique o evento completo, quantidade, atribuição e ausência de e-mail. Na demo, a publicação é síncrona em `window.dataLayer`. Se a implementação passar a enviar eventos assíncronos, aguarde o sinal de conclusão antes de provar ausência ou duplicação. Delimite a cobertura à camada observada.
+For analytics, verify the complete event, count, attribution, and absence of email. The demo publishes synchronously to `window.dataLayer`. If publishing becomes asynchronous, wait for a completion signal before checking for missing or duplicate events. Limit claims to what the test observes.
 
-Execute `npm run bdd` para features ou `npm test` para a suíte completa. Para mudanças de tags, confira `npm run smoke`. Verifique que o novo título aparece no resultado e que não há passos indefinidos ou cenários ignorados.
+Run `npm run bdd` for features or `npm test` for the full suite. Check `npm run smoke` after tag changes. Verify that the new title runs and that no steps are undefined or scenarios skipped.

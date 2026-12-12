@@ -4,7 +4,7 @@ For OpenSpec workflows, run commands at the repository root with `npm --silent r
 
 Read the relevant current requirements in `openspec/specs/` and any applicable change under `openspec/changes/`. A proposal describes intended behavior. Use the business examples to choose assertions in Gherkin or classic CodeceptJS tests. Keep selector details in the Page Objects.
 
-Run `npm run spec:validate` for specification structure and execute the affected tests separately. Record both results in the change tasks before archiving. Keep explanations in Portuguese and project scenarios in English.
+Run `npm run spec:validate` for specification structure and execute the affected tests separately. Record both results in the change tasks before archiving. Write agent instructions, explanations, and project scenarios in English.
 
 ## Quality gates
 
