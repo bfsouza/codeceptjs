@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "spec": "openspec",
+    "report": "node scripts/report.js",
     "lint": "eslint tests scripts codecept.conf.js codecept.quality.conf.js eslint.config.js .agents/skills/codeceptjs-pom/scripts/check-selectors.cjs --max-warnings 0",
     "selectors:validate": "node .agents/skills/codeceptjs-pom/scripts/check-selectors.cjs",
     "gherkin:validate": "node scripts/quality.js --gherkin",
@@ -28,10 +29,13 @@
     "@cucumber/messages": "35.0.0",
     "@eslint/js": "10.0.1",
     "@fission-ai/openspec": "2.4.0",
+    "allure": "3.34.1",
+    "allure-codeceptjs": "3.16.0",
     "axe-core": "^4.14.1",
     "codeceptjs": "^4.2.10",
     "eslint": "10.17.0",
     "espree": "11.2.0",
+    "fast-xml-parser": "5.12.1",
     "globals": "16.5.0",
     "parse5": "7.3.0",
     "playwright": "^1.66.0"

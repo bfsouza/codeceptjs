@@ -73,7 +73,7 @@ function matrix(specs, tests) {
     if (!ids.size) errors.push('Missing requirement tag: ' + test.title)
     for (const id of ids) {
       if (!rows.has(id)) errors.push('Unknown ID ' + id + ' in ' + test.title)
-      else rows.get(id).tests.push({ file: test.file, line: test.line, title: test.title, smoke: Boolean(smoke) })
+      else rows.get(id).tests.push({ file: test.file, line: test.line, title: test.title, browser: Boolean(test.browser), smoke: Boolean(smoke) })
     }
   }
   const requirements = [...rows.values()]

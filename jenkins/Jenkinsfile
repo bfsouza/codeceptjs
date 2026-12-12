@@ -1,3 +1,17 @@
+def publishReports() {
+    catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+        bat label: 'Generate Allure and risk reports', script: 'npm run report'
+    }
+    if (fileExists('output/reports/summary.txt')) {
+        currentBuild.description = currentBuild.description + ' | ' + readFile('output/reports/summary.txt').trim()
+    }
+    archiveArtifacts artifacts: 'output/**/*', allowEmptyArchive: true
+    if (params.PUBLISH_HTML && fileExists('output/reports/risk.html')) {
+        publishHTML(target: [reportName: 'Risk Report', reportDir: 'output/reports',
+            reportFiles: 'risk.html', keepAll: true, alwaysLinkToLastBuild: true, allowMissing: false])
+    }
+}
+
 def runBrowser(String browser) {
     def compose = "docker compose -p codeceptjs-ci-${browser} -f docker/compose.yaml"
     def stability = env.STABILITY == 'true'
@@ -38,6 +52,7 @@ pipeline {
     }
 
     parameters {
+        booleanParam(name: 'PUBLISH_HTML', defaultValue: false, description: 'Publish Risk Report in Jenkins with the HTML Publisher plugin')
         booleanParam(name: 'RUN_STABILITY', defaultValue: false, description: 'Repeat the full suite on all Docker browsers, overriding SUITE and BROWSER')
         choice(name: 'STABILITY_RUNS', choices: ['10', '3', '5'], description: 'Rounds per browser for manual stability builds')
         choice(name: 'SUITE', choices: ['regression', 'smoke'], description: 'Regression runs all browser scenarios. Smoke runs only @smoke scenarios.')
@@ -126,7 +141,7 @@ pipeline {
             }
             post {
                 always {
-                    archiveArtifacts artifacts: 'output/**/*', allowEmptyArchive: true
+                    script { publishReports() }
                     junit testResults: 'output/jenkins.xml', allowEmptyResults: currentBuild.currentResult == 'FAILURE'
                 }
             }
@@ -160,7 +175,7 @@ pipeline {
             }
             post {
                 always {
-                    archiveArtifacts artifacts: 'output/**/*', allowEmptyArchive: true
+                    script { publishReports() }
                     script {
                         if (env.STABILITY == 'true') {
                             def stabilitySummary = powershell(returnStdout: true, script: '''

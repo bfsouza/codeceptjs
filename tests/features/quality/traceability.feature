@@ -45,3 +45,17 @@ Feature: Requirements traceability
       | invalid score    | high \| impact=6 \| likelihood=2 \| Checkout                 | @high            | browser | Invalid risk metadata: REQ-DEMO-001 |
       | wrong tag        | high \| impact=5 \| likelihood=3 \| Checkout                 | @medium          | browser | Expected only @high for Example     |
       | wrong level      | low \| impact=5 \| likelihood=2 \| Checkout                  | @high            | browser | REQ-DEMO-001 expected risk high     |
+
+  @REQ-TRACE-005 @high
+  Scenario Outline: Aggregate <level> evidence with a second browser marked <state> during <suite>
+    When a "<level>" requirement passes once and the second browser is "<state>" during "<suite>"
+    Then the execution status is "<status>" and the recommendation is "<decision>"
+
+    Examples:
+      | level    | state   | suite      | status       | decision                          |
+      | critical | missing | regression | Incomplete   | Block release                     |
+      | critical | skipped | regression | Incomplete   | Block release                     |
+      | critical | failure | regression | Failed       | Block release                     |
+      | high     | error   | regression | Failed       | Review required                   |
+      | high     | passed  | regression | Passed       | Selected checks passed            |
+      | high     | missing | smoke      | Out of scope | Smoke passed - regression pending |

@@ -69,3 +69,43 @@ jobs:
           name: results-${{ matrix.browser }}-${{ github.run_attempt }}
           path: output/
           if-no-files-found: error
+
+  reports:
+    needs: [quality-gates, browser]
+    if: always() && !cancelled() && needs.quality-gates.result == 'success'
+    runs-on: ubuntu-latest
+    env:
+      BROWSER: ${{ github.event_name == 'pull_request' && 'chromium' || 'ALL' }}
+      SUITE: ${{ github.event_name == 'pull_request' && 'smoke' || 'test' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run spec:coverage
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: results-*-${{ github.run_attempt }}
+          path: collected
+      - name: Assemble browser results
+        run: |
+          for browser in chromium firefox webkit; do
+            source="collected/results-$browser-$GITHUB_RUN_ATTEMPT"
+            target=output
+            if [ "$BROWSER" = ALL ]; then target="output/$browser"; fi
+            if [ -d "$source" ]; then
+              mkdir -p "$target"
+              cp -R "$source/." "$target/"
+            fi
+          done
+      - run: npm run report
+      - if: always() && hashFiles('output/reports/summary.txt') != ''
+        run: cat output/reports/summary.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports-${{ github.run_attempt }}
+          path: output/reports/
+          if-no-files-found: error

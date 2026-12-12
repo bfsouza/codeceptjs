@@ -56,3 +56,21 @@ When('I assess {string} with tags {string} in {string}', (risk, tags, suite) => 
 Then('the risk gate returns {string}', expected => {
   assert.deepEqual(report.errors, expected === 'pass' ? [] : [expected])
 })
+
+const { evaluate, parseJUnit } = require('../../scripts/execution')
+
+When('a {string} requirement passes once and the second browser is {string} during {string}', (level, state, suite) => {
+  const test = { browser: true, title: 'Example', file: 'tests/features/example.feature', smoke: false }
+  const requirement = { id: 'REQ-DEMO-001', risk: { level }, tests: [test] }
+  const run = status => {
+    const child = status === 'passed' ? '' : '<' + status + '/>'
+    const xml = '<testsuite tests="1"><testcase file="/app/example.feature" name="Example @high">' + child + '</testcase></testsuite>'
+    return { results: status === 'missing' ? new Map() : parseJUnit(xml) }
+  }
+  report = evaluate([requirement], [run('passed'), run(state)], suite === 'smoke')
+})
+
+Then('the execution status is {string} and the recommendation is {string}', (status, decision) => {
+  assert.equal(report.rows[0].status, status)
+  assert.equal(report.recommendation, decision)
+})

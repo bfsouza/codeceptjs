@@ -41,3 +41,12 @@ The gate SHALL validate risk scores and scenario priorities and require browser 
 #### Scenario: Critical coverage gap
 - **WHEN** a critical requirement has no browser smoke scenario
 - **THEN** the gate fails and identifies the requirement
+
+### Requirement: REQ-TRACE-005 Execution evidence
+Risk: high | impact=5 | likelihood=3 | Missing evidence can lead to a false release recommendation.
+
+The report SHALL require all selected browser scenarios and rounds to pass before counting a requirement as passed. It SHALL distinguish missing or skipped checks from failures and exclude unselected smoke requirements from the pass rate.
+
+#### Scenario: Incomplete browser coverage
+- **WHEN** a critical scenario passes on one browser and is missing on another
+- **THEN** the recommendation blocks release

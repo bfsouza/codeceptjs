@@ -23,6 +23,7 @@ exports.config = {
   },
   noGlobals: true,
   plugins: {
+    allure: { enabled: true, require: 'allure-codeceptjs', resultsDir: (process.env.CODECEPT_OUTPUT || './output') + '/allure-results' },
     screenshot: { enabled: true, on: 'fail' },
     progress: { enabled: !!process.env.CI, require: './tests/progress.js' }
   },

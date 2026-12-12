@@ -22,3 +22,36 @@ Under each current OpenSpec requirement add a single line like the following. Us
 Tag each scenario with the highest linked risk (@critical, @high, @medium or @low). Select @smoke separately for fast, stable browser checks whose failure would stop a release. For example, confirmation at capacity checks three requirements in one flow. Recalculating after an edit also has critical priority and runs in regression. Consent needs both opt-in and opt-out checks.
 
 Run `npm run quality` before browser tests. Missing metadata, inconsistent priorities and critical requirements without a browser smoke link fail the gate. Jenkins shows smoke links by risk in the build description. GitHub Actions publishes the table in the job summary. Both archive output/quality/coverage.md and coverage.json. Counts represent linked requirements, including quality requirements in the denominator. Check JUnit separately for execution outcomes.
+
+## Execution reports
+
+Jenkins archives both reports under **Build Artifacts > output > reports** after browser runs, including failed runs. GitHub Actions publishes a **reports-<attempt>** artifact after the browser jobs. Download and extract the archive, then open these files locally.
+
+- **allure/index.html** is a standalone Allure 3 dashboard with steps, browser parameters, requirement tags and available failure attachments. Browser-specific history IDs keep separate engines distinct. Repeated stability rounds share an identity per browser. Use Jenkins JUnit trends for history across builds. No Allure server or Java CLI is required.
+- **risk.html** compares requirements across selected browsers and rounds. Expand a row for individual checks. The same data is in **risk.json**. Browser-free quality checks remain in the traceability report.
+- **summary.txt** contains the recommendation. A failed or incomplete critical requirement blocks release. Other failures or incomplete results require review. A successful smoke run leaves regression pending. These recommendations concern only the selected scope. CI fails for missing evidence or unsuccessful selected checks.
+
+For an optional Jenkins **Risk Report** link, install HTML Publisher and enable **PUBLISH_HTML** on the build. Standalone downloads work with the default settings. Keep artifact access restricted because screenshots and traces may include form values.
+
+### Local Windows run
+
+Use a fresh output directory for each run to avoid mixing Allure files from previous executions. Move any previous output directory aside first. From Command Prompt, run the following for Docker regression.
+
+```bat
+npm run quality
+set "SUITE=test"
+npm run docker
+set "BROWSER=ALL"
+npm run report
+```
+
+For local Chrome smoke checks in a fresh Command Prompt, run the following.
+
+```bat
+npm run quality
+set "SUITE=smoke"
+npm run smoke -- -R xunit -O output=output/jenkins.xml
+npm run report
+```
+
+Run the report command even after a browser test failure. CI starts with clean output. When rerunning GitHub Actions, rerun all jobs to collect a complete set of artifacts for the same attempt.
