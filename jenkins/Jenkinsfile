@@ -29,7 +29,7 @@ pipeline {
         CI = 'true'
         SUITE = "${params.SUITE ?: 'test'}"
         BROWSER = "${params.BROWSER ?: 'chromium'}"
-        PATH = "${env.PATH};${env.LOCALAPPDATA}\\Programs\\DockerDesktop\\resources\\bin"
+        PATH = "${env.ProgramFiles}\\Docker\\bin;${env.ProgramFiles}\\Docker\\Docker\\resources\\bin;${env.PATH};${env.LOCALAPPDATA}\\Programs\\DockerDesktop\\resources\\bin"
     }
 
     stages {
@@ -66,6 +66,14 @@ pipeline {
                     archiveArtifacts artifacts: 'output/**/*', allowEmptyArchive: true
                     junit testResults: 'output/jenkins.xml', allowEmptyResults: currentBuild.currentResult == 'FAILURE'
                 }
+            }
+        }
+        stage('Check Docker') {
+            when { expression { params.BROWSER == 'ALL' } }
+            steps {
+                bat 'docker version'
+                bat 'docker compose version'
+                bat 'docker buildx version'
             }
         }
         stage('Build Docker image') {
