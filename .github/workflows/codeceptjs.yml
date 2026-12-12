@@ -1,14 +1,47 @@
-﻿name: Campaign QA
-on: [push, pull_request]
+﻿name: CodeceptJS QA
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  OPENSPEC_TELEMETRY: '0'
+
 jobs:
+  quality-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run quality
+      - name: Publish requirements matrix
+        if: always() && hashFiles('output/quality/coverage.md') != ''
+        run: cat output/quality/coverage.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: requirements-${{ github.run_id }}-${{ github.run_attempt }}
+          path: output/quality/
+          if-no-files-found: warn
+
   browser:
+    needs: quality-gates
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        browser: ${{ fromJSON(github.event_name == 'pull_request' && '["chromium"]' || '["chromium","firefox","webkit"]') }}
     env:
       BROWSER: ${{ matrix.browser }}
+      SUITE: ${{ github.event_name == 'pull_request' && 'smoke' || 'test' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,9 +50,22 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npm test
+      - run: npm run "$SUITE" -- -R xunit -O output=output/jenkins.xml
+      - name: Summarize JUnit results
+        if: always() && hashFiles('output/jenkins.xml') != ''
+        shell: python
+        run: |
+          import os
+          import xml.etree.ElementTree as ET
+          suite = ET.parse('output/jenkins.xml').getroot()
+          counts = {key: int(suite.get(key, 0)) for key in ('tests', 'failures', 'errors', 'skipped')}
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              print(os.environ['BROWSER'], os.environ['SUITE'], counts, file=summary)
+          if counts['tests'] <= counts['skipped'] or counts['errors'] or counts['failures']:
+              raise SystemExit('No executed tests or failing JUnit results')
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
-          name: failure-${{ matrix.browser }}
+          name: results-${{ matrix.browser }}-${{ github.run_attempt }}
           path: output/
+          if-no-files-found: error

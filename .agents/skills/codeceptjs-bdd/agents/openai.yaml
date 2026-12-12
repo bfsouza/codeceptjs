@@ -1,0 +1,4 @@
+interface:
+  display_name: "CodeceptJS · Cenários BDD"
+  short_description: "Crie cenários Gherkin e testes de campanha"
+  default_prompt: "Use $codeceptjs-bdd. Crie um cenário para corrigir a quantidade após ultrapassar o limite de vagas."

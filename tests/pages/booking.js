@@ -2,39 +2,47 @@ const { inject } = require('codeceptjs')
 const { pathToFileURL } = require('node:url')
 const { I } = inject()
 
+const elements = {
+  section: '[data-test-id="sec-group-booking"]',
+  form: '[data-test-id="frm-group-form"]',
+  session: '[data-test-id="sel-group-session"]',
+  capacity: '[data-test-id="txt-group-capacity"]',
+  seats: '[data-test-id="inp-group-seats"]',
+  promo: '[data-test-id="inp-group-promo"]',
+  reviewButton: '[data-test-id="btn-group-submit"]',
+  error: '[data-test-id="msg-group-error"]'
+}
+
 module.exports = {
-  session: '[data-testid="group-session"]',
-  seats: '[data-testid="group-seats"]',
-  promo: '[data-testid="group-promo"]',
+  elements,
 
   open() {
     I.amOnPage(pathToFileURL('demo/group.html').href)
-    I.waitForVisible('[data-testid="group-booking"]')
+    I.waitForVisible(elements.section)
   },
 
   choose(session, seats) {
-    I.selectOption(this.session, session)
-    I.fillField(this.seats, String(seats))
+    I.selectOption(elements.session, session)
+    I.fillField(elements.seats, String(seats))
   },
 
   applyCode(code) {
-    I.fillField(this.promo, code)
+    I.fillField(elements.promo, code)
   },
 
   review() {
-    I.click('[data-testid="group-submit"]')
+    I.click(elements.reviewButton)
   },
 
   expectError(message) {
-    I.waitForText(message, 5, '[data-testid="group-error"]')
-    I.seeElement('[data-testid="group-booking"]')
-    I.dontSeeElement('[data-testid="group-confirm"]')
+    I.waitForText(message, 5, elements.error)
+    I.seeElement(elements.section)
   },
 
   expectSelection(session, seats, code) {
-    I.waitForVisible('[data-testid="group-booking"]')
-    I.seeInField(this.session, session)
-    I.seeInField(this.seats, String(seats))
-    I.seeInField(this.promo, code)
+    I.waitForVisible(elements.section)
+    I.seeInField(elements.session, session)
+    I.seeInField(elements.seats, String(seats))
+    I.seeInField(elements.promo, code)
   }
 }

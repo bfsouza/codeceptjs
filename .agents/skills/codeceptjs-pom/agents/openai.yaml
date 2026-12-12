@@ -1,0 +1,4 @@
+interface:
+  display_name: "CodeceptJS · Page Objects"
+  short_description: "Mapeie e valide seletores data-test-id"
+  default_prompt: "Use $codeceptjs-pom. Mapeie o formulário de reserva e verifique se todos os seletores estão corretos."

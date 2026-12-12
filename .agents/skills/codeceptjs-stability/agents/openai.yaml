@@ -1,0 +1,4 @@
+interface:
+  display_name: "CodeceptJS · Estabilidade"
+  short_description: "Investigue flakiness e compare rodadas de testes"
+  default_prompt: "Use $codeceptjs-stability. Investigue falhas intermitentes no resumo da reserva usando os relatórios de estabilidade."

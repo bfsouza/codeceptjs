@@ -6,6 +6,7 @@ exports.config = {
     steps: ['./tests/steps/group.js']
   },
   include: {
+    campaignPage: './tests/pages/campaign.js',
     bookingPage: './tests/pages/booking.js',
     reviewPage: './tests/pages/review.js'
   },

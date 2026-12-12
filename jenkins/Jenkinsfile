@@ -46,6 +46,7 @@ pipeline {
 
     environment {
         CI = 'true'
+        OPENSPEC_TELEMETRY = '0'
         SUITE = "${params.SUITE ?: 'test'}"
         BROWSER = "${params.BROWSER ?: 'chromium'}"
         PATH = "${env.ProgramFiles}\\Docker\\bin;${env.ProgramFiles}\\Docker\\Docker\\resources\\bin;${env.PATH};${env.LOCALAPPDATA}\\Programs\\DockerDesktop\\resources\\bin"
@@ -70,8 +71,40 @@ pipeline {
         }
 
         stage('Install dependencies') {
-            when { expression { env.USE_DOCKER == 'false' } }
             steps { bat 'npm ci' }
+        }
+
+        stage('Quality Gates') {
+            parallel {
+                stage('ESLint') {
+                    steps { bat 'npm run lint' }
+                }
+                stage('Page Object selectors') {
+                    steps { bat 'npm run selectors:validate' }
+                }
+                stage('OpenSpec') {
+                    steps {
+                        bat 'npm run spec:validate'
+                        bat 'npm run spec:archive:validate'
+                    }
+                }
+                stage('Gherkin and traceability') {
+                    steps {
+                        bat 'npm run quality:test'
+                        bat 'npm run spec:coverage'
+                    }
+                }
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'output/quality/*', allowEmptyArchive: true
+                    script {
+                        if (fileExists('output/quality/summary.txt')) {
+                            currentBuild.description = readFile('output/quality/summary.txt').trim()
+                        }
+                    }
+                }
+            }
         }
 
         stage('Install browser') {
@@ -128,13 +161,14 @@ pipeline {
                     archiveArtifacts artifacts: 'output/**/*', allowEmptyArchive: true
                     script {
                         if (env.STABILITY == 'true') {
-                            currentBuild.description = powershell(returnStdout: true, script: '''
+                            def stabilitySummary = powershell(returnStdout: true, script: '''
                                 foreach ($browser in 'chromium','firefox','webkit') {
                                     $summary = "output/$browser/stability-*/summary.txt"
                                     if (Test-Path $summary) { Get-Content $summary }
                                     else { "$browser - missing report" }
                                 }
                             ''').trim().readLines().join(' | ')
+                            currentBuild.description = "${currentBuild.description} | ${stabilitySummary}"
                             echo currentBuild.description
                         }
                     }

@@ -20,36 +20,36 @@
 <main>
   <strong>NORTHLINE</strong>
   <h1>Group workshops</h1>
-  <section id="booking" data-testid="group-booking">
+  <section id="booking" data-test-id="sec-group-booking">
     <h2>Choose your session</h2>
-    <form data-testid="group-form">
+    <form data-test-id="frm-group-form">
       <label for="session">Session</label>
-      <select id="session" data-testid="group-session">
+      <select id="session" data-test-id="sel-group-session">
         <option data-capacity="4" data-price="2500" value="Morning">Morning · $25 per seat</option>
         <option data-capacity="2" data-price="4000" value="Evening">Evening · $40 per seat</option>
       </select>
-      <p id="capacity" data-testid="group-capacity"></p>
+      <p id="capacity" data-test-id="txt-group-capacity"></p>
       <label for="seats">Number of seats</label>
-      <input id="seats" data-testid="group-seats" type="number" min="1" required value="1" aria-describedby="capacity">
+      <input id="seats" data-test-id="inp-group-seats" type="number" min="1" required value="1" aria-describedby="capacity">
       <label for="promo">Promo code (optional)</label>
-      <input id="promo" data-testid="group-promo">
-      <p role="alert" data-testid="group-error"></p>
-      <button data-testid="group-submit">Review booking</button>
+      <input id="promo" data-test-id="inp-group-promo">
+      <p role="alert" data-test-id="msg-group-error"></p>
+      <button data-test-id="btn-group-submit">Review booking</button>
     </form>
   </section>
-  <section id="review" data-testid="group-review" hidden>
+  <section id="review" data-test-id="sec-group-review" hidden>
     <h2 tabindex="-1">Review your booking</h2>
     <dl>
-      <dt>Session</dt><dd id="selected" data-testid="group-selected"></dd>
-      <dt>Seats</dt><dd id="quantity" data-testid="group-quantity"></dd>
-      <dt>Subtotal</dt><dd id="subtotal" data-testid="group-subtotal"></dd>
-      <dt>Discount</dt><dd id="discount" data-testid="group-discount"></dd>
-      <dt>Total (CAD)</dt><dd id="total" data-testid="group-total"></dd>
+      <dt>Session</dt><dd id="selected" data-test-id="val-group-selected"></dd>
+      <dt>Seats</dt><dd id="quantity" data-test-id="val-group-quantity"></dd>
+      <dt>Subtotal</dt><dd id="subtotal" data-test-id="val-group-subtotal"></dd>
+      <dt>Discount</dt><dd id="discount" data-test-id="val-group-discount"></dd>
+      <dt>Total (CAD)</dt><dd id="total" data-test-id="val-group-total"></dd>
     </dl>
-    <button id="confirm" data-testid="group-confirm">Confirm booking</button>
-    <button id="edit" data-testid="group-edit">Edit booking</button>
+    <button id="confirm" data-test-id="btn-group-confirm">Confirm booking</button>
+    <button id="edit" data-test-id="btn-group-edit">Edit booking</button>
   </section>
-  <p role="status" data-testid="group-status"></p>
+  <p role="status" data-test-id="msg-group-status"></p>
   <small>Training demo · No payment or real reservation</small>
 </main>
 <script>

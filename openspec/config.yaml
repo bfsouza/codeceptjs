@@ -1,0 +1,11 @@
+schema: spec-driven
+context: |
+  Write requirements and executable scenarios in English. Explain changes to Bruno in Portuguese.
+  The workshops are local simulations. Distinguish observed UI and dataLayer behavior from real integrations.
+rules:
+  specs:
+    - Describe observable business outcomes and use matching Gherkin scenario titles where practical.
+  tasks:
+    - Identify the executable scenario or technical test covering each changed rule.
+    - Reuse existing steps and map new data-test-id selectors in the owning Page Object.
+    - Record validation commands and distinguish results actually run from pending checks.
