@@ -15,7 +15,6 @@
     "docker": "set \"PATH=%PATH%;%LOCALAPPDATA%\\Programs\\DockerDesktop\\resources\\bin\" && set \"COMPOSE_FILE=docker\\compose.yaml\" && set \"COMPOSE_PROJECT_NAME=codeceptjs-local\" && docker compose build chromium && npm run docker:test",
     "docker:test": "powershell -NoProfile -Command \"try { docker compose up --no-build --force-recreate; $failed = $LASTEXITCODE; foreach ($browser in 'chromium','firefox','webkit') { $dir = 'output/' + $browser; New-Item -ItemType Directory -Force $dir | Out-Null; docker compose cp ($browser + ':/app/output/.') $dir; if ($LASTEXITCODE -or !(Test-Path ($dir + '/jenkins.xml')) -or (docker wait ('codeceptjs-local-' + $browser + '-1')) -ne '0') { $failed = 1 } } } finally { docker compose down }; exit $failed\"",
     "test": "codeceptjs run --steps",
-    "bdd": "codeceptjs run --features --steps",
     "stability": "node tests/stability.js",
     "smoke": "codeceptjs run --grep @smoke"
   },

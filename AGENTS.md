@@ -2,12 +2,12 @@
 
 For OpenSpec workflows, run commands at the repository root with `npm --silent run spec -- <arguments>` in place of `openspec <arguments>`. This uses the pinned CLI without a global install. On Windows use CMD if PowerShell blocks npm.
 
-Read the relevant current requirements in `openspec/specs/` and any applicable change under `openspec/changes/`. A proposal describes intended behavior. Use the business examples to choose assertions in Gherkin or classic CodeceptJS tests. Keep selector details in the Page Objects.
+Read the relevant current requirements in `openspec/specs/` and any applicable change under `openspec/changes/`. A proposal describes intended behavior. Use the business examples to write all browser scenarios in Gherkin under `tests/features/`. Keep selector details in the Page Objects.
 
 Run `npm run spec:validate` for specification structure and execute the affected tests separately. Record both results in the change tasks before archiving. Write agent instructions, explanations, and project scenarios in English.
 
 ## Quality gates
 
-Use Node 24 and `npm ci`. Run `npm run quality` before browser tests. Give each current OpenSpec requirement a unique, stable ID such as `### Requirement: REQ-BOOK-005 Booking policy`. Put matching `@REQ-BOOK-005` tags above Gherkin scenarios or in classic Scenario titles. Preserve IDs when renaming a requirement. Every scenario needs a valid association. The report counts expanded examples and excludes archived changes. Use literal top-level Scenario, Given, When and Then declarations for static validation.
+Use Node 24 and `npm ci`. Run `npm run quality` before browser tests. Give each current OpenSpec requirement a unique, stable ID such as `### Requirement: REQ-BOOK-005 Booking policy`. Put matching `@REQ-BOOK-005` tags above Gherkin scenarios. Preserve IDs when renaming a requirement. Every scenario needs a valid association. The report counts expanded examples and excludes archived changes. Use literal top-level Given, When and Then declarations for static validation.
 
 Inspect `output/quality/coverage.md` and `coverage.json` for traceability. Each Jenkins build preserves its summary and artifacts. GitHub Actions stores a per-run snapshot. Compare equivalent revisions and suites. Mapping does not prove assertion quality or test success.

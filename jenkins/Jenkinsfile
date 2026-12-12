@@ -40,7 +40,7 @@ pipeline {
     parameters {
         booleanParam(name: 'RUN_STABILITY', defaultValue: false, description: 'Repeat the full suite on all Docker browsers, overriding SUITE and BROWSER')
         choice(name: 'STABILITY_RUNS', choices: ['10', '3', '5'], description: 'Rounds per browser for manual stability builds')
-        choice(name: 'SUITE', choices: ['test', 'smoke', 'bdd'], description: 'test runs all scenarios, bdd runs Gherkin features')
+        choice(name: 'SUITE', choices: ['test', 'smoke'], description: 'Run all Gherkin scenarios or only those tagged @smoke')
         choice(name: 'BROWSER', choices: ['chromium', 'firefox', 'webkit', 'ALL'], description: 'ALL executa os tres navegadores em paralelo no Docker')
     }
 

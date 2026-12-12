@@ -1,6 +1,6 @@
 ---
 name: codeceptjs-bdd
-description: Create or review CodeceptJS business tests using Gherkin, step definitions, Page Objects, or classic scenarios. Use for workshop rules, boundaries, conversions, consent, and campaign attribution.
+description: Create or review CodeceptJS business tests using Gherkin, step definitions, and Page Objects. Use for workshop rules, boundaries, conversions, consent, and campaign attribution.
 ---
 
 # Turn a requirement into a scenario
@@ -10,7 +10,7 @@ Work from the repository root. Check `codecept.conf.js`, npm scripts, the releva
 ## Choose the test layer
 
 - For bookings, read `tests/features/group.feature` and `tests/steps/group.js`. Reuse existing phrases and parameters. Use a Scenario Outline for multiple inputs to the same rule. Include the distinguishing parameter in the title because stability reports group by feature and title.
-- For technical campaign checks, follow `tests/campaign_test.js` and `tests/pages/campaign.js`. Inject Page Objects into classic scenarios and keep expected outcomes visible.
+- For campaign checks, follow `tests/features/campaign.feature` and `tests/steps/campaign.js`. Inject `campaignPage` into the steps. Write all browser scenarios in Gherkin, including accessibility and responsive layout checks.
 - Register new pages in `include` and step files in `gherkin.steps`. Keep selectors in the page's `elements` map. Steps translate business language into page methods.
 - Give each scenario its own setup and a valid requirement tag. Use `@smoke` for essential flows whose failure blocks a release.
 
@@ -33,4 +33,4 @@ Scenario: Reduce an over-capacity request before review
 
 For analytics, verify the complete event, count, attribution, and absence of email. The demo publishes synchronously to `window.dataLayer`. If publishing becomes asynchronous, wait for a completion signal before checking for missing or duplicate events. Limit claims to what the test observes.
 
-Run `npm run bdd` for features or `npm test` for the full suite. Check `npm run smoke` after tag changes. Verify that the new title runs and that no steps are undefined or scenarios skipped.
+Run `npm test` for all Gherkin scenarios. Check `npm run smoke` after tag changes. Verify that the new title runs and that no steps are undefined or scenarios skipped.

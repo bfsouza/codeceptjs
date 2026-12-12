@@ -7,10 +7,6 @@ module.exports = [
     languageOptions: { sourceType: 'commonjs', globals: globals.node }
   },
   {
-    files: ['tests/*_test.js'],
-    languageOptions: { globals: { Feature: 'readonly', Scenario: 'readonly', Before: 'readonly' } }
-  },
-  {
     files: ['tests/steps/*.js'],
     languageOptions: { globals: { Given: 'readonly', When: 'readonly', Then: 'readonly' } }
   },

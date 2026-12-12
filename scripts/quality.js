@@ -5,25 +5,25 @@ const { IdGenerator } = require('@cucumber/messages')
 const { CucumberExpression, RegularExpression, ParameterTypeRegistry } = require('@cucumber/cucumber-expressions')
 const { config } = require('../codecept.conf')
 
-function declarations(file, names) {
+function stepExpressions(file) {
   const ast = parse(fs.readFileSync(file, 'utf8'), { ecmaVersion: 'latest', sourceType: 'commonjs', loc: true })
   const calls = []
   for (const node of ast.body) {
     const call = node.expression
-    if (call?.type !== 'CallExpression' || !names.includes(call.callee.name)) continue
+    if (call?.type !== 'CallExpression' || !['Given', 'When', 'Then'].includes(call.callee.name)) continue
     const value = call.arguments[0]?.value
     if (typeof value !== 'string' && !(value instanceof RegExp)) {
-      throw new Error(file + ':' + node.loc.start.line + ' needs a literal title or expression')
+      throw new Error(file + ':' + node.loc.start.line + ' needs a literal step expression')
     }
-    calls.push({ value, file, line: node.loc.start.line })
+    calls.push(value)
   }
   return calls
 }
 
 function features() {
   const registry = new ParameterTypeRegistry()
-  const definitions = config.gherkin.steps.flatMap(file => declarations(file, ['Given', 'When', 'Then']))
-    .map(({ value }) => value instanceof RegExp
+  const definitions = config.gherkin.steps.flatMap(stepExpressions)
+    .map(value => value instanceof RegExp
       ? new RegularExpression(value, registry)
       : new CucumberExpression(value, registry))
   const tests = []
@@ -101,11 +101,6 @@ if (require.main === module) {
   const tests = features()
   console.log(tests.length + ' Gherkin scenarios with unambiguous steps')
   if (!process.argv.includes('--gherkin')) {
-    for (const file of fs.globSync(config.tests).sort()) {
-      for (const { value, line } of declarations(file, ['Scenario'])) {
-        tests.push({ file, line, title: value.replace(/\s+@\S+/g, ''), tags: value.match(/@\S+/g) || [] })
-      }
-    }
     const specs = fs.globSync('openspec/specs/*/spec.md').sort().map(file => ({ file, text: fs.readFileSync(file, 'utf8') }))
     report(matrix(specs, tests))
   }
