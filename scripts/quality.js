@@ -4,6 +4,8 @@ const { Parser, AstBuilder, GherkinClassicTokenMatcher, compile } = require('@cu
 const { IdGenerator } = require('@cucumber/messages')
 const { CucumberExpression, RegularExpression, ParameterTypeRegistry } = require('@cucumber/cucumber-expressions')
 
+const { readRisk, checkPriority, summarize } = require('./risk')
+
 function stepExpressions(file) {
   const ast = parse(fs.readFileSync(file, 'utf8'), { ecmaVersion: 'latest', sourceType: 'commonjs', loc: true })
   const calls = []
@@ -54,26 +56,30 @@ function matrix(specs, tests) {
   for (const { file, text } of specs) {
     const headings = [...text.matchAll(/^### Requirement:\s*([^\r\n]+)/gm)]
     if (!headings.length) errors.push(file + ' has no requirements')
-    for (const [, heading] of headings) {
+    for (const [index, match] of headings.entries()) {
+      const heading = match[1]
+      const body = text.slice(match.index, headings[index + 1]?.index)
       const [id, ...words] = heading.trim().split(/\s+/)
       if (!pattern.test(id) || !words.length) errors.push(file + ' invalid requirement: ' + heading)
       else if (rows.has(id)) errors.push('Duplicate ID: ' + id)
-      else rows.set(id, { id, requirement: words.join(' '), file, tests: [] })
+      else rows.set(id, { id, requirement: words.join(' '), file, risk: readRisk(body, id, errors), tests: [] })
     }
   }
   if (!rows.size) errors.push('No current requirements found')
   for (const test of tests) {
+    checkPriority(test, rows, errors)
+    const smoke = test.browser && test.tags.includes('@smoke') && !test.tags.includes('@skip')
     const ids = new Set(test.tags.filter(t => /^@req/i.test(t)).map(t => t.slice(1)))
     if (!ids.size) errors.push('Missing requirement tag: ' + test.title)
     for (const id of ids) {
       if (!rows.has(id)) errors.push('Unknown ID ' + id + ' in ' + test.title)
-      else rows.get(id).tests.push({ file: test.file, line: test.line, title: test.title })
+      else rows.get(id).tests.push({ file: test.file, line: test.line, title: test.title, smoke: Boolean(smoke) })
     }
   }
   const requirements = [...rows.values()]
   const linked = requirements.filter(row => row.tests.length).length
   for (const row of requirements) if (!row.tests.length) errors.push('No scenario for ' + row.id)
-  return { linked, total: rows.size, scenarios: tests.length, requirements, errors }
+  return { risk: summarize(requirements, errors), linked, total: rows.size, scenarios: tests.length, requirements, errors }
 }
 
 function report(result) {
@@ -82,23 +88,26 @@ function report(result) {
   const headline = result.linked + '/' + result.total + ' requirements linked to ' + result.scenarios + ' scenarios'
   const escape = s => s.replaceAll('|', '\\|').replaceAll('<', '&lt;')
   const lines = ['## ' + headline, '', 'Static mapping only. See JUnit for execution results.', '',
-    '| ID | Requirement | Linked scenarios |', '| --- | --- | --- |']
+    '| Risk | Requirements | Linked | Browser smoke |', '| --- | --- | --- | --- |',
+    ...result.risk.map(r => ['|', r.level, '|', r.total, '|', r.linked, '|', r.smoke, '|'].join(' ')), '',
+    '| ID | Risk (score) | Requirement | Linked scenarios |', '| --- | --- | --- | --- |']
   for (const row of result.requirements) {
-    const titles = row.tests.map(t => escape(t.title)).join('<br>') || '**Missing**'
-    lines.push('| ' + row.id + ' | ' + escape(row.requirement) + ' | ' + titles + ' |')
+    const titles = row.tests.map(t => escape(t.title) + (t.smoke ? ' (smoke)' : '')).join('<br>') || '**Missing**'
+    lines.push('| ' + row.id + ' | ' + (row.risk ? row.risk.level + ' (' + row.risk.score + ')' : 'Invalid') + ' | ' + escape(row.requirement) + ' | ' + titles + ' |')
   }
   if (result.errors.length) lines.push('', ...result.errors.map(e => '- ' + escape(e)))
   fs.writeFileSync(dir + '/coverage.md', lines.join('\n') + '\n')
   fs.writeFileSync(dir + '/coverage.json', JSON.stringify(result, null, 2) + '\n')
-  fs.writeFileSync(dir + '/summary.txt', headline)
-  console.log(headline)
+  const summary = headline + ' | Browser smoke: ' + result.risk.map(r => r.level + ' ' + r.smoke + '/' + r.total).join(', ')
+  fs.writeFileSync(dir + '/summary.txt', summary)
+  console.log(summary)
   for (const error of result.errors) console.error(error)
   if (result.errors.length) process.exitCode = 1
 }
 
 if (require.main === module) {
   const tests = [
-    ...features(require('../codecept.conf').config),
+    ...features(require('../codecept.conf').config).map(test => ({ ...test, browser: true })),
     ...features(require('../codecept.quality.conf').config)
   ]
   console.log(tests.length + ' Gherkin scenarios with unambiguous steps')

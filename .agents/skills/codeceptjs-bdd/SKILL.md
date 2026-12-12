@@ -21,7 +21,7 @@ Write every scenario in Gherkin. For browser-free checks of the traceability mat
 The existing Background opens the booking page. Reuse the current recovery scenario when extending this flow.
 
 ```gherkin
-@REQ-BOOK-004
+@REQ-BOOK-004 @medium
 Scenario: Reduce an over-capacity request before review
   When I choose 3 seats for "Evening"
   And I request a review
@@ -36,3 +36,5 @@ Scenario: Reduce an over-capacity request before review
 For analytics, verify the complete event, count, attribution, and absence of email. The demo publishes synchronously to `window.dataLayer`. If publishing becomes asynchronous, wait for a completion signal before checking for missing or duplicate events. Limit claims to what the test observes.
 
 Run `npm run quality` for browser-free checks and `npm test` for browser scenarios. Check `npm run smoke` after tag changes. Verify that the new title runs and that no steps are undefined or scenarios skipped.
+
+Use the README risk matrix and codeceptjs-risk skill for requirement changes. Give each scenario exactly one priority tag matching the highest linked risk. Every critical requirement needs an executable browser scenario tagged @smoke.

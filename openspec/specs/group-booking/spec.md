@@ -7,6 +7,8 @@ Let workshop organizers check availability, review the price in CAD and confirm 
 ## Requirements
 
 ### Requirement: REQ-BOOK-001 Session capacity
+Risk: high | impact=4 | likelihood=3 | Overbooking breaks capacity limits.
+
 The booking form SHALL limit Morning to four seats and Evening to two. A request exceeding that limit SHALL show the available quantity and block confirmation.
 
 #### Scenario: Too many seats
@@ -15,6 +17,8 @@ The booking form SHALL limit Morning to four seats and Evening to two. A request
 - **AND** the organizer cannot confirm the request
 
 ### Requirement: REQ-BOOK-002 Pricing and promotion
+Risk: high | impact=4 | likelihood=3 | Promotion errors change the amount charged.
+
 The review SHALL charge CAD 25 per Morning seat and CAD 40 per Evening seat. A valid LEARN20 code SHALL reduce the subtotal by 20 percent regardless of letter case. An unknown code SHALL block review until corrected.
 
 #### Scenario: Regular price
@@ -28,6 +32,8 @@ The review SHALL charge CAD 25 per Morning seat and CAD 40 per Evening seat. A v
 - **THEN** the review shows a CAD 100 subtotal, CAD 20 discount and CAD 80 total
 
 ### Requirement: REQ-BOOK-003 Review and confirmation
+Risk: critical | impact=5 | likelihood=4 | Editing a booking can leave a stale total at confirmation.
+
 Editing SHALL preserve the selected session, seat count and promo code. The next review SHALL recalculate totals. Confirmation SHALL show the reviewed session, seat count and total.
 
 #### Scenario: Change the session after review
@@ -41,6 +47,8 @@ Editing SHALL preserve the selected session, seat count and promo code. The next
 - **THEN** the confirmation shows Evening, two seats and CAD 64
 
 ### Requirement: REQ-BOOK-004 Capacity error recovery
+Risk: medium | impact=3 | likelihood=2 | A blocked retry forces users to restart.
+
 After a capacity rejection, the form SHALL allow a corrected request within the limit to reach review and confirmation without a page reload.
 
 #### Scenario: Reduce an over-capacity request before review

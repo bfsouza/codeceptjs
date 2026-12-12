@@ -4,8 +4,8 @@ const { matrix } = require('../../scripts/quality')
 let spec, scenario, report
 
 Given('a requirement {string} linked to one scenario', id => {
-  spec = { file: 'sample.md', text: `### Requirement: ${id} Example` }
-  scenario = { title: 'Example', tags: ['@smoke', '@' + id] }
+  spec = { file: 'sample.md', text: `### Requirement: ${id} Example\nRisk: low | impact=2 | likelihood=2 | Sample` }
+  scenario = { title: 'Example', tags: ['@low', '@' + id] }
   report = undefined
 })
 
@@ -44,4 +44,15 @@ Then('the only errors are {string} and {string}', (first, second) => {
 
 Then('the matrix reports {string}', message => {
   assert.ok(report.errors.includes(message), JSON.stringify(report.errors))
+})
+
+When('I assess {string} with tags {string} in {string}', (risk, tags, suite) => {
+  spec.text = spec.text.split('\n')[0] + '\nRisk: ' + risk.replace(' / ', '\nCritical override: ')
+  scenario.tags = ['@REQ-DEMO-001', ...tags.split(' ')]
+  scenario.browser = suite === 'browser'
+  report = matrix([spec], [scenario])
+})
+
+Then('the risk gate returns {string}', expected => {
+  assert.deepEqual(report.errors, expected === 'pass' ? [] : [expected])
 })

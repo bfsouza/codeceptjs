@@ -1,0 +1,4 @@
+interface:
+  display_name: "CodeceptJS Risk Review"
+  short_description: "Review risk ratings and browser smoke coverage"
+  default_prompt: "Use $codeceptjs-risk to assess release risks and verify critical smoke coverage."

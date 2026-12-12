@@ -5,28 +5,43 @@ Feature: Requirements traceability
   Background:
     Given a requirement "REQ-DEMO-001" linked to one scenario
 
-  @REQ-TRACE-001
+  @REQ-TRACE-001 @low
   Scenario: A repeated tag counts as one link
     When the same requirement tag is added again
     Then the matrix reports one linked scenario and no errors
 
-  @REQ-TRACE-002
+  @REQ-TRACE-002 @high
   Scenario: A broken link identifies both the unknown ID and the uncovered requirement
     When the scenario references only "REQ-DEMO-002"
     Then the matrix reports no linked requirements
     And the only errors are "Unknown ID REQ-DEMO-002 in Example" and "No scenario for REQ-DEMO-001"
 
-  @REQ-TRACE-003
+  @REQ-TRACE-003 @medium
   Scenario: Reject duplicate requirement IDs
     When another specification declares the same requirement ID
     Then the matrix reports "Duplicate ID: REQ-DEMO-001"
 
-  @REQ-TRACE-003
+  @REQ-TRACE-003 @medium
   Scenario: Reject a heading without a valid requirement ID
     When the requirement heading is replaced with "Missing ID"
     Then the matrix reports "sample.md invalid requirement: Missing ID"
 
-  @REQ-TRACE-003
+  @REQ-TRACE-003 @medium
   Scenario: Reject a scenario without a requirement tag
     When an untagged scenario named "Unlinked" is added
     Then the matrix reports "Missing requirement tag: Unlinked"
+
+  @REQ-TRACE-004 @high
+  Scenario Outline: Validate risk policy for <case>
+    When I assess "<risk>" with tags "<tags>" in "<suite>"
+    Then the risk gate returns "<result>"
+
+    Examples:
+      | case             | risk                                                        | tags             | suite   | result                              |
+      | critical smoke   | critical \| impact=4 \| likelihood=4 \| Checkout             | @critical @smoke | browser | pass                                |
+      | regression only  | critical \| impact=4 \| likelihood=4 \| Checkout             | @critical        | browser | Missing browser smoke: REQ-DEMO-001 |
+      | wrong suite      | critical \| impact=4 \| likelihood=4 \| Checkout             | @critical @smoke | quality | Missing browser smoke: REQ-DEMO-001 |
+      | privacy override | critical \| impact=5 \| likelihood=1 \| Consent / Privacy    | @critical        | browser | Missing browser smoke: REQ-DEMO-001 |
+      | invalid score    | high \| impact=6 \| likelihood=2 \| Checkout                 | @high            | browser | Invalid risk metadata: REQ-DEMO-001 |
+      | wrong tag        | high \| impact=5 \| likelihood=3 \| Checkout                 | @medium          | browser | Expected only @high for Example     |
+      | wrong level      | low \| impact=5 \| likelihood=2 \| Checkout                  | @high            | browser | REQ-DEMO-001 expected risk high     |

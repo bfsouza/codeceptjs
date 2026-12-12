@@ -11,3 +11,5 @@ Run `npm run spec:validate` for specification structure and execute the affected
 Use Node 24 and `npm ci`. Run `npm run quality` before browser tests. Give each current OpenSpec requirement a unique, stable ID such as `### Requirement: REQ-BOOK-005 Booking policy`. Put matching `@REQ-BOOK-005` tags above Gherkin scenarios. Preserve IDs when renaming a requirement. Every scenario needs a valid association. The report counts expanded examples and excludes archived changes. Use literal top-level Given, When and Then declarations for static validation.
 
 Inspect `output/quality/coverage.md` and `coverage.json` for traceability. Each Jenkins build preserves its summary and artifacts. GitHub Actions stores a per-run snapshot. Compare equivalent revisions and suites. Mapping does not prove assertion quality or test success.
+
+Use the README risk matrix and codeceptjs-risk skill for requirement changes. Give each scenario exactly one priority tag matching the highest linked risk. Every critical requirement needs an executable browser scenario tagged @smoke.
