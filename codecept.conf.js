@@ -1,13 +1,23 @@
 const browser = process.env.BROWSER || 'chromium'
 exports.config = {
   tests: './tests/*_test.js',
-  output: './output',
+  gherkin: {
+    features: './tests/features/*.feature',
+    steps: ['./tests/steps/group.js']
+  },
+  include: {
+    bookingPage: './tests/pages/booking.js',
+    reviewPage: './tests/pages/review.js'
+  },
+  output: process.env.CODECEPT_OUTPUT || './output',
   helpers: {
     Playwright: {
       browser,
       channel: process.env.CHANNEL || (!process.env.CI && browser === 'chromium' ? 'chrome' : undefined),
       show: !process.env.CI && process.env.SHOW !== '0',
       restart: 'context',
+      trace: !!process.env.CI || process.env.TRACE === '1',
+      keepTraceForPassedTests: false,
       waitForTimeout: 5000
     }
   },

@@ -1,18 +1,19 @@
 def runBrowser(String browser) {
     def compose = "docker compose -p codeceptjs-ci-${browser} -f docker/compose.yaml"
-    def report = "output/${browser}/jenkins.xml"
+    def stability = env.STABILITY == 'true'
+    if (stability) {
+        compose += ' -f docker/stability.yaml'
+    }
+    def report = stability ? "output/${browser}/stability-*/*/results.xml" : "output/${browser}/jenkins.xml"
     try {
         stage("${browser} - Tests") {
-            bat label: "Run ${env.SUITE} on ${browser}", script: "${compose} up --no-build --exit-code-from ${browser} ${browser}"
+            bat label: "Run ${stability ? 'stability' : env.SUITE} on ${browser}", script: "${compose} up --no-build --exit-code-from ${browser} ${browser}"
         }
     } finally {
         try {
             stage("${browser} - Results") {
                 bat label: "Prepare ${browser} output", script: "if not exist output\\${browser} mkdir output\\${browser}"
                 bat label: "Collect ${browser} results", script: "${compose} cp ${browser}:/app/output/. output\\${browser}"
-                if (!fileExists(report)) {
-                    error("Missing ${report}")
-                }
                 def summary = junit testResults: report
                 echo "[${browser}] Total ${summary.totalCount}, failed ${summary.failCount}, skipped ${summary.skipCount}"
             }
@@ -28,12 +29,18 @@ pipeline {
     agent { label 'built-in' }
 
     options {
-        timeout(time: 20, unit: 'MINUTES')
+        timeout(time: 45, unit: 'MINUTES')
         disableConcurrentBuilds()
     }
 
+    triggers {
+        cron('TZ=America/Toronto\n15 3 * * *')
+    }
+
     parameters {
-        choice(name: 'SUITE', choices: ['test', 'smoke'], description: 'test executa a suíte completa')
+        booleanParam(name: 'RUN_STABILITY', defaultValue: false, description: 'Repeat the full suite on all Docker browsers, overriding SUITE and BROWSER')
+        choice(name: 'STABILITY_RUNS', choices: ['10', '3', '5'], description: 'Rounds per browser for manual stability builds')
+        choice(name: 'SUITE', choices: ['test', 'smoke', 'bdd'], description: 'test runs all scenarios, bdd runs Gherkin features')
         choice(name: 'BROWSER', choices: ['chromium', 'firefox', 'webkit', 'ALL'], description: 'ALL executa os tres navegadores em paralelo no Docker')
     }
 
@@ -45,28 +52,37 @@ pipeline {
     }
 
     stages {
-        stage('Install dependencies') {
+        stage('Prepare') {
             steps {
                 dir('output') {
                     deleteDir()
                 }
                 script {
-                    if (params.BROWSER != 'ALL') {
-                        bat 'npm ci'
+                    def nightly = currentBuild.getBuildCauses('hudson.triggers.TimerTrigger$TimerTriggerCause').size() > 0
+                    env.STABILITY = (nightly || params.RUN_STABILITY) ? 'true' : 'false'
+                    env.STABILITY_RUNS = nightly ? '10' : (params.STABILITY_RUNS ?: '10')
+                    env.USE_DOCKER = (env.STABILITY == 'true' || params.BROWSER == 'ALL') ? 'true' : 'false'
+                    if (env.STABILITY == 'true') {
+                        currentBuild.displayName = "#${env.BUILD_NUMBER} Stability x${env.STABILITY_RUNS}"
                     }
                 }
             }
         }
 
+        stage('Install dependencies') {
+            when { expression { env.USE_DOCKER == 'false' } }
+            steps { bat 'npm ci' }
+        }
+
         stage('Install browser') {
-            when { expression { params.BROWSER in ['firefox', 'webkit'] } }
+            when { expression { env.USE_DOCKER == 'false' && params.BROWSER in ['firefox', 'webkit'] } }
             steps {
                 bat 'npx playwright install "%BROWSER%"'
             }
         }
 
         stage('CodeceptJS') {
-            when { expression { params.BROWSER != 'ALL' } }
+            when { expression { env.USE_DOCKER == 'false' } }
             steps {
                 bat '''
                     @if "%BROWSER%"=="chromium" set "CHANNEL=chrome"
@@ -81,7 +97,7 @@ pipeline {
             }
         }
         stage('Check Docker') {
-            when { expression { params.BROWSER == 'ALL' } }
+            when { expression { env.USE_DOCKER == 'true' } }
             steps {
                 bat 'docker version'
                 bat 'docker compose version'
@@ -89,13 +105,13 @@ pipeline {
             }
         }
         stage('Build Docker image') {
-            when { expression { params.BROWSER == 'ALL' } }
+            when { expression { env.USE_DOCKER == 'true' } }
             steps {
                 bat 'docker compose -f docker/compose.yaml build chromium'
             }
         }
         stage('Docker cross-browser') {
-            when { expression { params.BROWSER == 'ALL' } }
+            when { expression { env.USE_DOCKER == 'true' } }
             parallel {
                 stage('Chromium') {
                     steps { runBrowser('chromium') }
@@ -110,6 +126,18 @@ pipeline {
             post {
                 always {
                     archiveArtifacts artifacts: 'output/**/*', allowEmptyArchive: true
+                    script {
+                        if (env.STABILITY == 'true') {
+                            currentBuild.description = powershell(returnStdout: true, script: '''
+                                foreach ($browser in 'chromium','firefox','webkit') {
+                                    $summary = "output/$browser/stability-*/summary.txt"
+                                    if (Test-Path $summary) { Get-Content $summary }
+                                    else { "$browser - missing report" }
+                                }
+                            ''').trim().readLines().join(' | ')
+                            echo currentBuild.description
+                        }
+                    }
                 }
             }
         }

@@ -1,0 +1,7 @@
+x-stability: &stability
+  command: ["npm", "run", "stability", "--", "${STABILITY_RUNS:-10}"]
+
+services:
+  chromium: *stability
+  firefox: *stability
+  webkit: *stability

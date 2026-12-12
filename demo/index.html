@@ -16,13 +16,14 @@
   <strong>NORTHLINE</strong>
   <h1>Investing basics</h1>
   <p>Join our free online workshop for first-time investors.</p>
-  <form>
+  <form data-testid="signup-form">
     <label for="email">Email address (required)</label>
-    <input type="email" id="email" required autocomplete="email">
-    <label><input type="checkbox" id="consent"> Allow anonymous analytics</label>
-    <button>Reserve my seat</button>
+    <input type="email" id="email" data-testid="signup-email" required autocomplete="email">
+    <label><input type="checkbox" id="consent" data-testid="analytics-consent"> Allow anonymous analytics</label>
+    <button data-testid="reserve-seat">Reserve my seat</button>
   </form>
-  <p role="status"></p>
+  <p role="status" data-testid="signup-status"></p>
+  <a data-testid="group-link" href="group.html">Explore paid group workshops</a>
 </main>
 <script>
   window.dataLayer = []

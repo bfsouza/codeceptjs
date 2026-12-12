@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northline | Group workshops</title>
+<style>
+  body { margin:0; background:#edf5ef; color:#123830; font:1rem/1.5 system-ui }
+  main { max-width:30rem; margin:4vh auto; padding:1.5rem }
+  strong { letter-spacing:.15em }
+  h1 { font: bold 2.4rem/1.1 Georgia }
+  section { background:white; border-radius:1rem; padding:1.5rem }
+  label { display:block; margin:1rem 0 .3rem; font-weight:600 }
+  select,input,button { box-sizing:border-box; width:100%; padding:.7rem; font:inherit; border:1px solid #235748; border-radius:.4rem }
+  button { margin-top:.8rem; background:#125343; color:white; cursor:pointer }
+  #edit { background:white; color:#125343 }
+  [role=alert] { color:#962424 }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:.7rem }
+  dd { margin:0; text-align:right }
+</style>
+<main>
+  <strong>NORTHLINE</strong>
+  <h1>Group workshops</h1>
+  <section id="booking" data-testid="group-booking">
+    <h2>Choose your session</h2>
+    <form data-testid="group-form">
+      <label for="session">Session</label>
+      <select id="session" data-testid="group-session">
+        <option data-capacity="4" data-price="2500" value="Morning">Morning · $25 per seat</option>
+        <option data-capacity="2" data-price="4000" value="Evening">Evening · $40 per seat</option>
+      </select>
+      <p id="capacity" data-testid="group-capacity"></p>
+      <label for="seats">Number of seats</label>
+      <input id="seats" data-testid="group-seats" type="number" min="1" required value="1" aria-describedby="capacity">
+      <label for="promo">Promo code (optional)</label>
+      <input id="promo" data-testid="group-promo">
+      <p role="alert" data-testid="group-error"></p>
+      <button data-testid="group-submit">Review booking</button>
+    </form>
+  </section>
+  <section id="review" data-testid="group-review" hidden>
+    <h2 tabindex="-1">Review your booking</h2>
+    <dl>
+      <dt>Session</dt><dd id="selected" data-testid="group-selected"></dd>
+      <dt>Seats</dt><dd id="quantity" data-testid="group-quantity"></dd>
+      <dt>Subtotal</dt><dd id="subtotal" data-testid="group-subtotal"></dd>
+      <dt>Discount</dt><dd id="discount" data-testid="group-discount"></dd>
+      <dt>Total (CAD)</dt><dd id="total" data-testid="group-total"></dd>
+    </dl>
+    <button id="confirm" data-testid="group-confirm">Confirm booking</button>
+    <button id="edit" data-testid="group-edit">Edit booking</button>
+  </section>
+  <p role="status" data-testid="group-status"></p>
+  <small>Training demo · No payment or real reservation</small>
+</main>
+<script>
+  const field = id => document.getElementById(id)
+  const session = field('session')
+  const option = () => session.selectedOptions[0].dataset
+  const money = cents => '$' + (cents / 100).toFixed(2)
+  const alertBox = document.querySelector('[role=alert]')
+  function availability() {
+    field('capacity').textContent = option().capacity + ' seats available'
+  }
+  availability()
+  session.onchange = availability
+  document.querySelector('form').oninput = () => { alertBox.textContent = '' }
+  document.querySelector('form').onsubmit = event => {
+    event.preventDefault()
+    const seats = field('seats').valueAsNumber
+    const code = field('promo').value.trim().toUpperCase()
+    if (seats > Number(option().capacity)) {
+      alertBox.textContent = 'Only ' + option().capacity + ' seats available.'
+      return
+    }
+    if (code && code !== 'LEARN20') {
+      alertBox.textContent = 'Invalid promo code.'
+      return
+    }
+    const subtotal = seats * Number(option().price)
+    const discount = code ? Math.round(subtotal * 0.20) : 0
+    field('selected').textContent = session.value
+    field('quantity').textContent = seats
+    field('subtotal').textContent = money(subtotal)
+    field('discount').textContent = money(discount)
+    field('total').textContent = money(subtotal - discount)
+    field('booking').hidden = true
+    field('review').hidden = false
+    document.querySelector('#review h2').focus()
+  }
+  field('edit').onclick = () => {
+    field('review').hidden = true
+    field('booking').hidden = false
+    session.focus()
+  }
+  field('confirm').onclick = () => {
+    field('review').hidden = true
+    document.querySelector('[role=status]').textContent =
+      'Booking confirmed: ' + field('selected').textContent + ' · ' +
+      field('quantity').textContent + (field('quantity').textContent === '1' ? ' seat' : ' seats') +
+      ' · ' + field('total').textContent + ' CAD'
+  }
+</script>
+</html>

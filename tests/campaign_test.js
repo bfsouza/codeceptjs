@@ -16,25 +16,26 @@ function checkAnalytics(I, expected) {
 }
 
 Scenario('Registration works without analytics consent @smoke', ({ I }) => {
-  I.fillField('#email', 'visitor@example.test')
-  I.click('Reserve my seat')
-  I.waitForText('Your seat is reserved.', 5, '[role=status]')
+  I.fillField('[data-testid="signup-email"]', 'visitor@example.test')
+  I.click('[data-testid="reserve-seat"]')
+  I.waitForText('Your seat is reserved.', 5, '[data-testid="signup-status"]')
   checkAnalytics(I, [])
 })
 
 Scenario('Opt-in records one attributed conversion without email @smoke', ({ I }) => {
-  I.fillField('#email', 'visitor@example.test')
-  I.checkOption('#consent')
-  I.click('Reserve my seat')
-  I.waitForInvisible('form')
+  I.fillField('[data-testid="signup-email"]', 'visitor@example.test')
+  I.checkOption('[data-testid="analytics-consent"]')
+  I.click('[data-testid="reserve-seat"]')
+  I.waitForText('Your seat is reserved.', 5, '[data-testid="signup-status"]')
+  I.waitForInvisible('[data-testid="signup-form"]')
   checkAnalytics(I, [{ event: 'workshop_signup', campaign: 'winter' }])
 })
 
 Scenario('Invalid email blocks registration and conversion @smoke', ({ I }) => {
-  I.fillField('#email', 'invalid')
-  I.checkOption('#consent')
-  I.click('Reserve my seat')
-  I.seeElement('#email:invalid')
+  I.fillField('[data-testid="signup-email"]', 'invalid')
+  I.checkOption('[data-testid="analytics-consent"]')
+  I.click('[data-testid="reserve-seat"]')
+  I.seeElement('[data-testid="signup-email"]:invalid')
   I.dontSee('Your seat is reserved.')
   checkAnalytics(I, [])
 })
@@ -42,7 +43,8 @@ Scenario('Invalid email blocks registration and conversion @smoke', ({ I }) => {
 Scenario('Mobile layout keeps the CTA inside the viewport', ({ I }) => {
   I.usePlaywrightTo('measure at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
-    const button = await page.getByRole('button').boundingBox()
+    await page.evaluate(() => document.fonts.ready.then(() => true))
+    const button = await page.getByTestId('reserve-seat').boundingBox()
     assert.ok(button && button.x >= 0 && button.x + button.width <= 375)
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   })
