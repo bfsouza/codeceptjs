@@ -27,6 +27,8 @@ pipeline {
 
     environment {
         CI = 'true'
+        SUITE = "${params.SUITE ?: 'test'}"
+        BROWSER = "${params.BROWSER ?: 'chromium'}"
         PATH = "${env.PATH};${env.LOCALAPPDATA}\\Programs\\DockerDesktop\\resources\\bin"
     }
 
@@ -62,7 +64,7 @@ pipeline {
             post {
                 always {
                     archiveArtifacts artifacts: 'output/**/*', allowEmptyArchive: true
-                    junit 'output/jenkins.xml'
+                    junit testResults: 'output/jenkins.xml', allowEmptyResults: currentBuild.currentResult == 'FAILURE'
                 }
             }
         }
@@ -88,7 +90,7 @@ pipeline {
             post {
                 always {
                     archiveArtifacts artifacts: 'output/**/*', allowEmptyArchive: true
-                    junit 'output/*/jenkins.xml'
+                    junit testResults: 'output/*/jenkins.xml', allowEmptyResults: currentBuild.currentResult == 'FAILURE'
                 }
             }
         }
