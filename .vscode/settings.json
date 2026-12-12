@@ -1,0 +1,9 @@
+{
+  "terminal.integrated.profiles.windows": {
+    "PowerShell (QA)": {
+      "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "args": ["-NoExit", "-Command", "Set-Alias npm npm.cmd; Set-Alias npx npx.cmd"]
+    }
+  },
+  "terminal.integrated.defaultProfile.windows": "PowerShell (QA)"
+}

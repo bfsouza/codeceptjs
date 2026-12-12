@@ -1,0 +1,96 @@
+def runBrowser(String browser) {
+    def compose = "docker compose -p codeceptjs-ci-${browser} -f docker/compose.yaml"
+    try {
+        bat "if not exist output\\${browser} mkdir output\\${browser}"
+        def status = bat(returnStatus: true, script: "${compose} up --no-build --exit-code-from ${browser} ${browser}")
+        bat "${compose} cp ${browser}:/app/output/. output\\${browser}"
+        if (status != 0 || !fileExists("output/${browser}/jenkins.xml")) {
+            error("Testes ou relatório indisponíveis para ${browser}")
+        }
+    } finally {
+        bat "${compose} down"
+    }
+}
+
+pipeline {
+    agent { label 'built-in' }
+
+    options {
+        timeout(time: 20, unit: 'MINUTES')
+        disableConcurrentBuilds()
+    }
+
+    parameters {
+        choice(name: 'SUITE', choices: ['test', 'smoke'], description: 'test executa a suíte completa')
+        choice(name: 'BROWSER', choices: ['chromium', 'firefox', 'webkit', 'ALL'], description: 'ALL executa os tres navegadores em paralelo no Docker')
+    }
+
+    environment {
+        CI = 'true'
+        PATH = "${env.PATH};${env.LOCALAPPDATA}\\Programs\\DockerDesktop\\resources\\bin"
+    }
+
+    stages {
+        stage('Install dependencies') {
+            steps {
+                dir('output') {
+                    deleteDir()
+                }
+                script {
+                    if (params.BROWSER != 'ALL') {
+                        bat 'npm ci'
+                    }
+                }
+            }
+        }
+
+        stage('Install browser') {
+            when { expression { params.BROWSER in ['firefox', 'webkit'] } }
+            steps {
+                bat 'npx playwright install "%BROWSER%"'
+            }
+        }
+
+        stage('CodeceptJS') {
+            when { expression { params.BROWSER != 'ALL' } }
+            steps {
+                bat '''
+                    @if "%BROWSER%"=="chromium" set "CHANNEL=chrome"
+                    npm run "%SUITE%" -- -R xunit -O output=output/jenkins.xml
+                '''
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'output/**/*', allowEmptyArchive: true
+                    junit 'output/jenkins.xml'
+                }
+            }
+        }
+        stage('Build Docker image') {
+            when { expression { params.BROWSER == 'ALL' } }
+            steps {
+                bat 'docker compose -f docker/compose.yaml build chromium'
+            }
+        }
+        stage('Docker cross-browser') {
+            when { expression { params.BROWSER == 'ALL' } }
+            parallel {
+                stage('Chromium') {
+                    steps { runBrowser('chromium') }
+                }
+                stage('Firefox') {
+                    steps { runBrowser('firefox') }
+                }
+                stage('WebKit') {
+                    steps { runBrowser('webkit') }
+                }
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'output/**/*', allowEmptyArchive: true
+                    junit 'output/*/jenkins.xml'
+                }
+            }
+        }
+    }
+}

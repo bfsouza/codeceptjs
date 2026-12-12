@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northline | Investing workshop</title>
+<style>
+  body { margin:0; background:#edf5ef; color:#123830; font:1.1rem/1.5 system-ui }
+  main { max-width:28rem; margin:6vh auto; padding:1.5rem }
+  strong { letter-spacing:.15em }
+  h1 { font: bold 2.6rem/1.1 Georgia }
+  form:not([hidden]) { display:grid; gap:1rem; grid-template-columns:minmax(0,1fr) }
+  input, button { font:inherit; padding:.7rem; border:1px solid #235748; border-radius:.4rem }
+  button { background:#125343; color:white; cursor:pointer }
+</style>
+<main>
+  <strong>NORTHLINE</strong>
+  <h1>Investing basics</h1>
+  <p>Join our free online workshop for first-time investors.</p>
+  <form>
+    <label for="email">Email address (required)</label>
+    <input type="email" id="email" required autocomplete="email">
+    <label><input type="checkbox" id="consent"> Allow anonymous analytics</label>
+    <button>Reserve my seat</button>
+  </form>
+  <p role="status"></p>
+</main>
+<script>
+  window.dataLayer = []
+  const form = document.querySelector('form')
+  form.addEventListener('submit', event => {
+    event.preventDefault()
+    if (form.hidden) return
+    form.hidden = true
+    document.querySelector('[role=status]').textContent = 'Your seat is reserved.'
+    if (document.querySelector('#consent').checked) {
+      const campaign = new URLSearchParams(location.search).get('utm_campaign')
+      window.dataLayer.push({ event: 'workshop_signup', campaign })
+    }
+  })
+</script>
+</html>

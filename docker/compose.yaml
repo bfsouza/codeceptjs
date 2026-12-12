@@ -1,0 +1,19 @@
+x-base: &base
+  image: codeceptjs:local
+  init: true
+  shm_size: 1gb
+  command: ["npm", "run", "${SUITE:-test}", "--", "-R", "xunit", "-O", "output=output/jenkins.xml"]
+
+services:
+  chromium:
+    <<: *base
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    environment: { BROWSER: chromium }
+  firefox:
+    <<: *base
+    environment: { BROWSER: firefox }
+  webkit:
+    <<: *base
+    environment: { BROWSER: webkit }
