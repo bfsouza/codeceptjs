@@ -7,7 +7,7 @@ def runBrowser(String browser) {
     def report = stability ? "output/${browser}/stability-*/*/results.xml" : "output/${browser}/jenkins.xml"
     try {
         stage("${browser} - Tests") {
-            bat label: "Run ${stability ? 'stability' : env.SUITE} on ${browser}", script: "${compose} up --no-build --exit-code-from ${browser} ${browser}"
+            bat label: "Run ${stability ? 'stability' : env.SUITE_LABEL} on ${browser}", script: "${compose} up --no-build --exit-code-from ${browser} ${browser}"
         }
     } finally {
         try {
@@ -40,14 +40,16 @@ pipeline {
     parameters {
         booleanParam(name: 'RUN_STABILITY', defaultValue: false, description: 'Repeat the full suite on all Docker browsers, overriding SUITE and BROWSER')
         choice(name: 'STABILITY_RUNS', choices: ['10', '3', '5'], description: 'Rounds per browser for manual stability builds')
-        choice(name: 'SUITE', choices: ['test', 'smoke'], description: 'Run all Gherkin scenarios or only those tagged @smoke')
+        choice(name: 'SUITE', choices: ['regression', 'smoke'], description: 'Regression runs all browser scenarios. Smoke runs only @smoke scenarios.')
         choice(name: 'BROWSER', choices: ['chromium', 'firefox', 'webkit', 'ALL'], description: 'ALL executa os tres navegadores em paralelo no Docker')
     }
 
     environment {
         CI = 'true'
         OPENSPEC_TELEMETRY = '0'
-        SUITE = "${params.SUITE ?: 'test'}"
+        // npm and Docker Compose use the script name, including on builds queued with the old test option.
+        SUITE_LABEL = "${params.SUITE == 'smoke' ? 'smoke' : 'regression'}"
+        SUITE = "${params.SUITE == 'smoke' ? 'smoke' : 'test'}"
         BROWSER = "${params.BROWSER ?: 'chromium'}"
         PATH = "${env.ProgramFiles}\\Docker\\bin;${env.ProgramFiles}\\Docker\\Docker\\resources\\bin;${env.PATH};${env.LOCALAPPDATA}\\Programs\\DockerDesktop\\resources\\bin"
     }
