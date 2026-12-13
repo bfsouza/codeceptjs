@@ -49,4 +49,4 @@ function evaluate(requirements, runs, smoke) {
   return { rows, recommendation, columns: runs.map(run => run.name) }
 }
 
-module.exports = { evaluate, parseJUnit }
+module.exports = { key, evaluate, parseJUnit }

@@ -70,3 +70,17 @@ Feature: Requirements traceability
       | layer       |
       | unit        |
       | integration |
+
+  @REQ-TRACE-005 @high
+  Scenario Outline: Consolidate a <state> worker result
+    When the worker returns a "<state>" scenario
+    Then the consolidated JUnit outcome is "<outcome>"
+
+    Examples:
+      | state     | outcome    |
+      | passed    | Passed     |
+      | failed    | Failed     |
+      | skipped   | Failed     |
+      | missing   | Failed     |
+      | duplicate | rejected   |
+      | no Allure | Failed     |

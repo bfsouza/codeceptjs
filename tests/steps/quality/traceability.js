@@ -86,3 +86,21 @@ When('a critical browser check passes but a {string} check fails', layer => {
   ]
   report = evaluate([{ risk: { level: 'critical' }, tests }], runs, true)
 })
+
+const { junit } = require('../../parallel')
+let consolidate
+
+When('the worker returns a {string} scenario', state => {
+  const example = { title: 'One & two', file: 'group.feature' }
+  const test = { title: example.title + ' @high', parent: example, state: state === 'failed' || state === 'skipped' ? state : 'passed' }
+  const tests = state === 'missing' ? [] : state === 'duplicate' ? [test, test] : [test]
+  const allure = state === 'no Allure' ? [] : [{ name: test.title, status: test.state }]
+  consolidate = () => junit([example], tests, allure)
+})
+
+Then('the consolidated JUnit outcome is {string}', outcome => {
+  if (outcome === 'rejected') return assert.throws(consolidate, /duplicate worker result/)
+  const { xml, failures } = consolidate()
+  assert.equal(failures, outcome === 'Passed' ? 0 : 1)
+  assert.equal(parseJUnit(xml).get('group.feature:One & two'), outcome)
+})

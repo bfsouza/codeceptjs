@@ -54,3 +54,8 @@ The report SHALL require all selected unit, integration and E2E scenarios and br
 #### Scenario: Isolate results by layer
 - **WHEN** an E2E scenario passes but a linked unit or integration check fails
 - **THEN** the requirement fails even when the scenario titles match
+
+#### Scenario: Parallel browser results
+- **WHEN** the selected E2E scenarios are distributed across workers
+- **THEN** each selected scenario appears once in the browser JUnit report
+- **AND** missing, duplicate, skipped or unsuccessful results prevent a successful build

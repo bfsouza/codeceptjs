@@ -21,3 +21,5 @@ Check the earliest failed command before changing JUnit configuration. Look for 
 Distinguish test failures from infrastructure and publishing errors. Report commands and outstanding checks in English. Keep publishing, build triggers, and service changes within the scope of the request.
 
 Choose the lowest layer that observes the behavior. Use @unit for demo/workshop.js rules, @integration for local form wiring, @e2e for real browser behavior and @quality for tooling. Keep @smoke on E2E scenarios. Run npm run quality, then npm test. CI runs unit and integration once before the E2E matrix. Keep shared selectors in tests/pages/elements.js.
+
+Verify parallel runs with WORKERS=2 and SUITE=e2e or smoke using npm run e2e:parallel. Check the final Verified line, JUnit and Allure counts against the selected Gherkin scenarios for each browser. Keep stability runs serial within each browser. Avoid concurrent writes to one JUnit file.

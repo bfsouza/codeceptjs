@@ -129,4 +129,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { matrix }
+module.exports = { matrix, features }

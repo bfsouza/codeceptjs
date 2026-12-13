@@ -16,6 +16,20 @@ Run npm run quality first. Each Gherkin feature declares its layer. The coverage
 
 Keep native email validation on the HTML input. The demo has no backend. Integration checks do not contact an analytics service. CI executes both fast layers once before launching any browsers. Smoke builds include these layers and select only @smoke E2E scenarios. Stability rounds repeat E2E only. The quality suite verifies tooling separately. After npm run quality and npm test, use npm run report for a single-browser run.
 
+## E2E workers
+
+Jenkins defaults to BROWSER=ALL, SUITE=regression and WORKERS=2. Select 1, 2, 3 or 4 workers **per browser** in Build with Parameters. With ALL, two workers start up to six browser sessions. Jenkins and npm run docker schedule browsers sequentially when Docker reports less than 512 MiB per requested session with multiple workers (3 GiB for six sessions). This is a scheduling heuristic. Select 1 to run the three browsers concurrently with one session each. Nightly stability builds keep shuffled, serial rounds per browser so existing measurements remain comparable.
+
+GitHub Actions uses two workers per browser on push and pull request. Choose another value in Run workflow. Local PowerShell example after npm run quality:
+
+    $env:WORKERS = '2'
+    $env:SUITE = 'e2e'
+    npm run e2e:parallel
+
+Set SUITE to smoke for the four essential journeys. Use npm run docker for all three engines. npm run e2e and npm run smoke remain serial debugging commands. Each worker receives distinct scenarios via CodeceptJS run-workers --by test. One worker uses the regular runner. The count is capped at the number of selected scenarios.
+
+Use the final Verified line and jenkins.xml for totals. The runner cross-checks the compiled feature selection, result.json and Allure records because the native worker summary can show zero and independent XUnit writers can overwrite one another. Missing, duplicate, skipped or failing evidence fails the command.
+
 ## Risk matrix and smoke selection
 
 Rate user or business impact from 1 (cosmetic) to 5 (severe harm) and likelihood from 1 (rare) to 5 (frequent). Multiply the two values. Initial ratings are estimates for the demo. Review them with product and engineering after incidents or changes to exposure.

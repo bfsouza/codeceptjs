@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      workers:
+        type: choice
+        description: E2E workers per browser
+        options: ['2', '1', '3', '4']
+        default: '2'
 
 permissions:
   contents: read
@@ -62,6 +68,7 @@ jobs:
       matrix:
         browser: ${{ fromJSON(github.event_name == 'pull_request' && '["chromium"]' || '["chromium","firefox","webkit"]') }}
     env:
+      WORKERS: ${{ inputs.workers || '2' }}
       BROWSER: ${{ matrix.browser }}
       SUITE: ${{ github.event_name == 'pull_request' && 'smoke' || 'e2e' }}
     steps:
@@ -74,7 +81,7 @@ jobs:
       # Firefox requires a home directory owned by the container user.
       - run: |
           export HOME="$(mktemp -d)"
-          npm run "$SUITE" -- -R xunit -O output=output/jenkins.xml
+          npm run e2e:parallel
       - name: Summarize JUnit results
         if: always() && hashFiles('output/jenkins.xml') != ''
         shell: node {0}

@@ -2,7 +2,7 @@ x-base: &base
   image: codeceptjs:local
   init: true
   shm_size: 1gb
-  command: ["npm", "run", "${SUITE:-e2e}", "--", "-R", "xunit", "-O", "output=output/jenkins.xml"]
+  command: ["npm", "run", "e2e:parallel"]
 
 services:
   chromium:
@@ -10,10 +10,10 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile
-    environment: { BROWSER: chromium }
+    environment: { BROWSER: chromium, WORKERS: "${WORKERS:-2}", SUITE: "${SUITE:-e2e}" }
   firefox:
     <<: *base
-    environment: { BROWSER: firefox }
+    environment: { BROWSER: firefox, WORKERS: "${WORKERS:-2}", SUITE: "${SUITE:-e2e}" }
   webkit:
     <<: *base
-    environment: { BROWSER: webkit }
+    environment: { BROWSER: webkit, WORKERS: "${WORKERS:-2}", SUITE: "${SUITE:-e2e}" }
