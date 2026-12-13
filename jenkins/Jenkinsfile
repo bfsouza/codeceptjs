@@ -7,8 +7,15 @@ def publishReports() {
     }
     archiveArtifacts artifacts: 'output/**/*', allowEmptyArchive: true
     if (params.PUBLISH_HTML && fileExists('output/reports/risk.html')) {
-        publishHTML(target: [reportName: 'Risk Report', reportDir: 'output/reports',
-            reportFiles: 'risk.html', keepAll: true, alwaysLinkToLastBuild: true, allowMissing: false])
+        try {
+            publishHTML(target: [reportName: 'Risk Report', reportDir: 'output/reports',
+                reportFiles: 'risk.html', keepAll: true, alwaysLinkToLastBuild: true, allowMissing: false])
+        } catch (NoSuchMethodError missingStep) {
+            if (!missingStep.message?.contains("No such DSL method 'publishHTML'")) {
+                throw missingStep
+            }
+            echo 'HTML Publisher is unavailable. Download output/reports/risk.html from Build Artifacts.'
+        }
     }
 }
 
@@ -52,7 +59,7 @@ pipeline {
     }
 
     parameters {
-        booleanParam(name: 'PUBLISH_HTML', defaultValue: false, description: 'Publish Risk Report in Jenkins with the HTML Publisher plugin')
+        booleanParam(name: 'PUBLISH_HTML', defaultValue: false, description: 'Add a Risk Report link when HTML Publisher is available. Reports are always archived.')
         booleanParam(name: 'RUN_STABILITY', defaultValue: false, description: 'Repeat the full suite on all Docker browsers, overriding SUITE and BROWSER')
         choice(name: 'STABILITY_RUNS', choices: ['10', '3', '5'], description: 'Rounds per browser for manual stability builds')
         choice(name: 'SUITE', choices: ['regression', 'smoke'], description: 'Regression runs all browser scenarios. Smoke runs only @smoke scenarios.')

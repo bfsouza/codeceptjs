@@ -59,7 +59,7 @@ Jenkins archives both reports under **Build Artifacts > output > reports** after
 - **risk.html** compares requirements across selected browsers and rounds. Expand a row for individual checks. The same data is in **risk.json**. Browser-free quality checks remain in the traceability report.
 - **summary.txt** contains the recommendation. A failed or incomplete critical requirement blocks release. Other failures or incomplete results require review. A successful smoke run leaves regression pending. These recommendations concern only the selected scope. CI fails for missing evidence or unsuccessful selected checks.
 
-For an optional Jenkins **Risk Report** link, install HTML Publisher and enable **PUBLISH_HTML** on the build. Standalone downloads work with the default settings. Keep artifact access restricted because screenshots and traces may include form values.
+For an optional Jenkins **Risk Report** link, install HTML Publisher and enable **PUBLISH_HTML** on the build. If the publishHTML step is unavailable, Jenkins logs a warning and keeps the archived reports. Other publishing errors still fail the build. Keep artifact access restricted because screenshots and traces may include form values.
 
 ### Local Windows run
 
