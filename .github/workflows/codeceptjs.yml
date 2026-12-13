@@ -54,6 +54,9 @@ jobs:
   browser:
     needs: application
     runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      options: --shm-size=1gb
     strategy:
       fail-fast: false
       matrix:
@@ -68,20 +71,17 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run "$SUITE" -- -R xunit -O output=output/jenkins.xml
       - name: Summarize JUnit results
         if: always() && hashFiles('output/jenkins.xml') != ''
-        shell: python
+        shell: node {0}
         run: |
-          import os
-          import xml.etree.ElementTree as ET
-          suite = ET.parse('output/jenkins.xml').getroot()
-          counts = {key: int(suite.get(key, 0)) for key in ('tests', 'failures', 'errors', 'skipped')}
-          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
-              print(os.environ['BROWSER'], os.environ['SUITE'], counts, file=summary)
-          if counts['tests'] <= counts['skipped'] or counts['errors'] or counts['failures']:
-              raise SystemExit('No executed tests or failing JUnit results')
+          const fs = require('node:fs')
+          const { parseJUnit } = require(process.cwd() + '/scripts/execution.js')
+          const results = parseJUnit(fs.readFileSync('output/jenkins.xml', 'utf8'))
+          const passed = [...results.values()].filter(status => status === 'Passed').length
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, [process.env.BROWSER, process.env.SUITE, passed + '/' + results.size, 'passed'].join(' ') + '\n')
+          if (!passed || passed !== results.size) process.exitCode = 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
