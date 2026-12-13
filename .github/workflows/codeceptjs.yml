@@ -32,8 +32,27 @@ jobs:
           path: output/quality/
           if-no-files-found: warn
 
-  browser:
+  application:
     needs: quality-gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run unit
+      - run: npm run integration
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: application-${{ github.run_attempt }}
+          path: output/
+          if-no-files-found: error
+
+  browser:
+    needs: application
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -41,7 +60,7 @@ jobs:
         browser: ${{ fromJSON(github.event_name == 'pull_request' && '["chromium"]' || '["chromium","firefox","webkit"]') }}
     env:
       BROWSER: ${{ matrix.browser }}
-      SUITE: ${{ github.event_name == 'pull_request' && 'smoke' || 'test' }}
+      SUITE: ${{ github.event_name == 'pull_request' && 'smoke' || 'e2e' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -71,12 +90,12 @@ jobs:
           if-no-files-found: error
 
   reports:
-    needs: [quality-gates, browser]
+    needs: [quality-gates, application, browser]
     if: always() && !cancelled() && needs.quality-gates.result == 'success'
     runs-on: ubuntu-latest
     env:
       BROWSER: ${{ github.event_name == 'pull_request' && 'chromium' || 'ALL' }}
-      SUITE: ${{ github.event_name == 'pull_request' && 'smoke' || 'test' }}
+      SUITE: ${{ github.event_name == 'pull_request' && 'smoke' || 'e2e' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -85,6 +104,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run spec:coverage
+      - uses: actions/download-artifact@v4
+        with:
+          name: application-${{ github.run_attempt }}
+          path: output
       - uses: actions/download-artifact@v4
         with:
           pattern: results-*-${{ github.run_attempt }}

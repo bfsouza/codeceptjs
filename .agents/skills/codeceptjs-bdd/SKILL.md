@@ -11,9 +11,9 @@ Work from the repository root. Check `codecept.conf.js`, npm scripts, the releva
 
 Write every scenario in Gherkin. For browser-free checks of the traceability matrix, use `tests/features/quality/traceability.feature`, register steps in `codecept.quality.conf.js`, and run `npm run quality:test`. Keep JavaScript test logic in step definitions and helpers.
 
-- For bookings, read `tests/features/group.feature` and `tests/steps/group.js`. Reuse existing phrases and parameters. Use a Scenario Outline for multiple inputs to the same rule. Include the distinguishing parameter in the title because stability reports group by feature and title.
-- For campaign checks, follow `tests/features/campaign.feature` and `tests/steps/campaign.js`. Inject `campaignPage` into the steps. Write all browser scenarios in Gherkin, including accessibility and responsive layout checks.
-- Register new pages in `include` and step files in `gherkin.steps`. Keep selectors in the page's `elements` map. Steps translate business language into page methods.
+- For bookings, read `tests/features/e2e/group.feature` and `tests/steps/e2e/group.js`. Reuse existing phrases and parameters. Use a Scenario Outline for multiple inputs to the same rule. Include the distinguishing parameter in the title because stability reports group by feature and title.
+- For campaign checks, follow `tests/features/e2e/campaign.feature` and `tests/steps/e2e/campaign.js`. Inject `campaignPage` into the steps. Write all browser scenarios in Gherkin, including accessibility and responsive layout checks.
+- Register new pages in `include` and step files in `gherkin.steps`. Keep selectors in the shared map in `tests/pages/elements.js`. Steps translate business language into page methods.
 - Give each scenario its own setup and a valid requirement tag. Use `@smoke` for essential flows whose failure blocks a release.
 
 ## Capacity recovery example
@@ -35,6 +35,8 @@ Scenario: Reduce an over-capacity request before review
 
 For analytics, verify the complete event, count, attribution, and absence of email. The demo publishes synchronously to `window.dataLayer`. If publishing becomes asynchronous, wait for a completion signal before checking for missing or duplicate events. Limit claims to what the test observes.
 
-Run `npm run quality` for browser-free checks and `npm test` for browser scenarios. Check `npm run smoke` after tag changes. Verify that the new title runs and that no steps are undefined or scenarios skipped.
+Run `npm run quality` for browser-free checks and `npm run e2e` for browser scenarios. Check `npm run smoke` after tag changes. Verify that the new title runs and that no steps are undefined or scenarios skipped.
 
 Use the README risk matrix and codeceptjs-risk skill for requirement changes. Give each scenario exactly one priority tag matching the highest linked risk. Every critical requirement needs an executable browser scenario tagged @smoke.
+
+Choose the lowest layer that observes the behavior. Use @unit for demo/workshop.js rules, @integration for local form wiring, @e2e for real browser behavior and @quality for tooling. Keep @smoke on E2E scenarios. Run npm run quality, then npm test. CI runs unit and integration once before the E2E matrix. Keep shared selectors in tests/pages/elements.js.

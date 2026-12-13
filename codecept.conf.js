@@ -1,8 +1,8 @@
 const browser = process.env.BROWSER || 'chromium'
 exports.config = {
   gherkin: {
-    features: './tests/features/*.feature',
-    steps: ['./tests/steps/group.js', './tests/steps/campaign.js']
+    features: './tests/features/e2e/*.feature',
+    steps: ['./tests/steps/e2e/group.js', './tests/steps/e2e/campaign.js']
   },
   include: {
     campaignPage: './tests/pages/campaign.js',

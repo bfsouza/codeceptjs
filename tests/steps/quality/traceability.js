@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const { matrix } = require('../../scripts/quality')
+const { matrix } = require('../../../scripts/quality')
 
 let spec, scenario, report
 
@@ -57,7 +57,7 @@ Then('the risk gate returns {string}', expected => {
   assert.deepEqual(report.errors, expected === 'pass' ? [] : [expected])
 })
 
-const { evaluate, parseJUnit } = require('../../scripts/execution')
+const { evaluate, parseJUnit } = require('../../../scripts/execution')
 
 When('a {string} requirement passes once and the second browser is {string} during {string}', (level, state, suite) => {
   const test = { browser: true, title: 'Example', file: 'tests/features/example.feature', smoke: false }
@@ -73,4 +73,16 @@ When('a {string} requirement passes once and the second browser is {string} duri
 Then('the execution status is {string} and the recommendation is {string}', (status, decision) => {
   assert.equal(report.rows[0].status, status)
   assert.equal(report.recommendation, decision)
+})
+
+When('a critical browser check passes but a {string} check fails', layer => {
+  const tests = [
+    { file: 'example.feature', title: 'Example', layer: 'e2e', browser: true, smoke: true },
+    { file: 'example.feature', title: 'Example', layer }
+  ]
+  const runs = [
+    { layer: 'e2e', results: new Map([['example.feature:Example', 'Passed']]) },
+    { layer, results: new Map([['example.feature:Example', 'Failed']]) }
+  ]
+  report = evaluate([{ risk: { level: 'critical' }, tests }], runs, true)
 })

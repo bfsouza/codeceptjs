@@ -24,7 +24,7 @@ table,details{background:white;border-radius:9px;margin:8px 0;width:100%;overflo
 td,summary{padding:12px}summary{cursor:pointer;font-weight:600}tr:first-child{background:#dce9f3}
 .Passed{color:#00654e}.Failed{color:#aa182d}.Incomplete{color:#884700}section{overflow:auto}
 </style><header>CODECEPTJS / ${escape(suite)} / ${escape(columns.join(', '))}
-<h1>${escape(recommendation)}</h1>Browser requirements only. A pass requires every selected scenario on every listed run.</header>
+<h1>${escape(recommendation)}</h1>A pass requires all selected checks. A dash marks a different layer.</header>
 ${issues.map(issue => '<p>' + escape(issue) + '</p>').join('')}
 <section><table>${cells(['Risk', 'Total', ...statuses, 'Pass rate'])}${totals.map(cells).join('')}</table></section>
 <p>Pass rate excludes out-of-scope requirements. Expand a requirement to compare runs.</p>${details}</html>`

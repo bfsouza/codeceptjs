@@ -17,7 +17,7 @@ fs.mkdirSync(dir, { recursive: true })
 const staging = fs.mkdtempSync('output/allure-input-')
 const severity = { critical: 'critical', high: 'normal', medium: 'minor', low: 'trivial' }
 
-function collect(folder, browser, expected) {
+function collect(folder, browser, expected, layer = 'e2e') {
   const raw = folder + '/allure-results'
   const files = fs.readdirSync(raw)
   const results = files.filter(f => f.endsWith('-result.json'))
@@ -29,7 +29,9 @@ function collect(folder, browser, expected) {
   for (const file of results) {
     const data = json(raw + '/' + file)
     data.historyId += ':' + browser
-    data.parameters.push({ name: 'Browser', value: browser })
+    data.parameters.push({ name: 'Layer', value: layer })
+    if (layer === 'e2e') data.parameters.push({ name: 'Browser', value: browser })
+    data.labels.unshift({ name: 'epic', value: layer })
     data.labels.push({ name: 'suite', value: browser })
     for (const tag of data.labels.filter(l => l.name === 'tag')) {
       if (severity[tag.value]) data.labels.push({ name: 'severity', value: severity[tag.value] })
@@ -45,6 +47,18 @@ function collect(folder, browser, expected) {
       }
     }
     fs.writeFileSync(staging + '/' + file, JSON.stringify(data))
+  }
+}
+
+for (const layer of ['unit', 'integration']) {
+  const folder = 'output/' + layer
+  const run = { name: layer, layer, results: new Map() }
+  runs.push(run)
+  try {
+    run.results = parseJUnit(fs.readFileSync(folder + '/jenkins.xml', 'utf8'))
+    collect(folder, layer, run.results.size, layer)
+  } catch (error) {
+    issues.push(layer + ': ' + error.message)
   }
 }
 

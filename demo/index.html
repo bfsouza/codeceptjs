@@ -25,6 +25,7 @@
   <p role="status" data-test-id="msg-signup-status"></p>
   <a data-test-id="lnk-group-link" href="group.html">Explore paid group workshops</a>
 </main>
+<script src="workshop.js"></script>
 <script>
   window.dataLayer = []
   const form = document.querySelector('form')
@@ -33,10 +34,8 @@
     if (form.hidden) return
     form.hidden = true
     document.querySelector('[role=status]').textContent = 'Your seat is reserved.'
-    if (document.querySelector('#consent').checked) {
-      const campaign = new URLSearchParams(location.search).get('utm_campaign')
-      window.dataLayer.push({ event: 'workshop_signup', campaign })
-    }
+    const conversion = workshop.conversion(document.querySelector('#consent').checked, location.search)
+    if (conversion) window.dataLayer.push(conversion)
   })
 </script>
 </html>

@@ -1,6 +1,20 @@
 # CodeceptJS workshop tests
 
-Run `npm ci` with Node 24. Use `npm run smoke` for release checks or `npm test` for the full browser suite. With Docker Desktop on Windows, use `npm run docker` for Chromium, Firefox and WebKit.
+Run `npm ci` with Node 24. Use `npm run smoke` for release checks or `npm test` for unit, integration and E2E suites. With Docker Desktop on Windows, use `npm run docker` for Chromium, Firefox and WebKit.
+
+## Test pyramid
+
+Run npm run quality first. Each Gherkin feature declares its layer. The coverage matrix lists the layer beside each requirement link.
+
+| Command | Scope |
+| --- | --- |
+| npm run unit | Pure capacity, pricing, promotion and conversion rules |
+| npm run integration | Real demo markup and handlers in jsdom, including HTML validation, duplicate submits and dataLayer events |
+| npm run e2e | Real browser journeys, layout, accessibility and state recovery |
+| npm run smoke | Essential E2E scenarios only |
+| npm test | Unit, integration and E2E in sequence on one browser |
+
+Keep native email validation on the HTML input. The demo has no backend. Integration checks do not contact an analytics service. CI executes both fast layers once before launching any browsers. Smoke builds include these layers and select only @smoke E2E scenarios. Stability rounds repeat E2E only. The quality suite verifies tooling separately. After npm run quality and npm test, use npm run report for a single-browser run.
 
 ## Risk matrix and smoke selection
 
@@ -39,7 +53,9 @@ Use a fresh output directory for each run to avoid mixing Allure files from prev
 
 ```bat
 npm run quality
-set "SUITE=test"
+npm run unit
+npm run integration
+set "SUITE=e2e"
 npm run docker
 set "BROWSER=ALL"
 npm run report
@@ -49,6 +65,8 @@ For local Chrome smoke checks in a fresh Command Prompt, run the following.
 
 ```bat
 npm run quality
+npm run unit
+npm run integration
 set "SUITE=smoke"
 npm run smoke -- -R xunit -O output=output/jenkins.xml
 npm run report

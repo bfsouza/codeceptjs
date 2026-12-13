@@ -3,14 +3,7 @@ const { pathToFileURL } = require('node:url')
 const { inject } = require('codeceptjs')
 const { I } = inject()
 
-const elements = {
-  form: '[data-test-id="frm-signup-form"]',
-  email: '[data-test-id="inp-signup-email"]',
-  consent: '[data-test-id="chk-analytics-consent"]',
-  reserveButton: '[data-test-id="btn-reserve-seat"]',
-  status: '[data-test-id="msg-signup-status"]',
-  groupLink: '[data-test-id="lnk-group-link"]'
-}
+const elements = require('./elements').campaign
 
 module.exports = {
   elements,

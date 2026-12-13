@@ -1,17 +1,7 @@
 const { inject } = require('codeceptjs')
 const { I } = inject()
 
-const elements = {
-  section: '[data-test-id="sec-group-review"]',
-  session: '[data-test-id="val-group-selected"]',
-  seats: '[data-test-id="val-group-quantity"]',
-  subtotal: '[data-test-id="val-group-subtotal"]',
-  discount: '[data-test-id="val-group-discount"]',
-  total: '[data-test-id="val-group-total"]',
-  editButton: '[data-test-id="btn-group-edit"]',
-  confirmButton: '[data-test-id="btn-group-confirm"]',
-  status: '[data-test-id="msg-group-status"]'
-}
+const elements = require('./elements').review
 
 module.exports = {
   elements,

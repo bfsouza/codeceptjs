@@ -19,3 +19,5 @@ Read the relevant sections of `jenkins/Jenkinsfile`, `docker/compose.yaml`, `doc
 Check the earliest failed command before changing JUnit configuration. Look for `output/jenkins.xml` on single runs, `output/<browser>/jenkins.xml` on parallel runs, and `output/<browser>/stability-*/<round>/results.xml` on stability builds. Preserve logs and reports before Compose teardown. Check failures, skips, and counts for each suite and browser. Make missing reports visible.
 
 Distinguish test failures from infrastructure and publishing errors. Report commands and outstanding checks in English. Keep publishing, build triggers, and service changes within the scope of the request.
+
+Choose the lowest layer that observes the behavior. Use @unit for demo/workshop.js rules, @integration for local form wiring, @e2e for real browser behavior and @quality for tooling. Keep @smoke on E2E scenarios. Run npm run quality, then npm test. CI runs unit and integration once before the E2E matrix. Keep shared selectors in tests/pages/elements.js.

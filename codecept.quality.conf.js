@@ -5,6 +5,6 @@ exports.config = {
   helpers: {},
   gherkin: {
     features: './tests/features/quality/*.feature',
-    steps: ['./tests/steps/traceability.js']
+    steps: ['./tests/steps/quality/traceability.js']
   }
 }

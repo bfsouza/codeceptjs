@@ -5,6 +5,7 @@ context: |
 rules:
   specs:
     - Describe observable business outcomes and use matching Gherkin scenario titles where practical.
+    - Identify unit, integration and E2E coverage through tagged Gherkin scenarios for each requirement.
   tasks:
     - Identify the executable scenario or technical test covering each changed rule.
     - Reuse existing steps and map new data-test-id selectors in the owning Page Object.

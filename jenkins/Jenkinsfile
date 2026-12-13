@@ -64,7 +64,7 @@ pipeline {
         OPENSPEC_TELEMETRY = '0'
         // npm and Docker Compose use the script name, including on builds queued with the old test option.
         SUITE_LABEL = "${params.SUITE == 'smoke' ? 'smoke' : 'regression'}"
-        SUITE = "${params.SUITE == 'smoke' ? 'smoke' : 'test'}"
+        SUITE = "${params.SUITE == 'smoke' ? 'smoke' : 'e2e'}"
         BROWSER = "${params.BROWSER ?: 'chromium'}"
         PATH = "${env.ProgramFiles}\\Docker\\bin;${env.ProgramFiles}\\Docker\\Docker\\resources\\bin;${env.PATH};${env.LOCALAPPDATA}\\Programs\\DockerDesktop\\resources\\bin"
     }
@@ -124,6 +124,28 @@ pipeline {
             }
         }
 
+        stage('Unit Tests') {
+            steps {
+                script { env.STARTED_TESTS = 'true' }
+                bat 'npm run unit'
+            }
+            post {
+                always {
+                    junit testResults: 'output/unit/jenkins.xml', allowEmptyResults: false
+                    archiveArtifacts artifacts: 'output/unit/**/*', allowEmptyArchive: true
+                }
+            }
+        }
+        stage('Integration Tests') {
+            steps { bat 'npm run integration' }
+            post {
+                always {
+                    junit testResults: 'output/integration/jenkins.xml', allowEmptyResults: false
+                    archiveArtifacts artifacts: 'output/integration/**/*', allowEmptyArchive: true
+                }
+            }
+        }
+
         stage('Install browser') {
             when { expression { env.USE_DOCKER == 'false' && params.BROWSER in ['firefox', 'webkit'] } }
             steps {
@@ -131,7 +153,7 @@ pipeline {
             }
         }
 
-        stage('CodeceptJS') {
+        stage('E2E Tests') {
             when { expression { env.USE_DOCKER == 'false' } }
             steps {
                 bat '''
@@ -189,6 +211,16 @@ pipeline {
                             echo currentBuild.description
                         }
                     }
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            script {
+                if (env.STARTED_TESTS == 'true') {
+                    publishReports()
                 }
             }
         }

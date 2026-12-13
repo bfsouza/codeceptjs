@@ -5,7 +5,7 @@
   "scripts": {
     "spec": "openspec",
     "report": "node scripts/report.js",
-    "lint": "eslint tests scripts codecept.conf.js codecept.quality.conf.js eslint.config.js .agents/skills/codeceptjs-pom/scripts/check-selectors.cjs --max-warnings 0",
+    "lint": "eslint tests scripts demo/workshop.js \"codecept*.js\" eslint.config.js .agents/skills/codeceptjs-pom/scripts/check-selectors.cjs --max-warnings 0",
     "selectors:validate": "node .agents/skills/codeceptjs-pom/scripts/check-selectors.cjs",
     "gherkin:validate": "node scripts/quality.js --gherkin",
     "spec:archive:validate": "openspec validate --archived --strict --no-interactive",
@@ -15,9 +15,12 @@
     "spec:validate": "npm run spec -- validate --all --strict --no-interactive",
     "docker": "set \"PATH=%PATH%;%LOCALAPPDATA%\\Programs\\DockerDesktop\\resources\\bin\" && set \"COMPOSE_FILE=docker\\compose.yaml\" && set \"COMPOSE_PROJECT_NAME=codeceptjs-local\" && docker compose build chromium && npm run docker:test",
     "docker:test": "powershell -NoProfile -Command \"try { docker compose up --no-build --force-recreate; $failed = $LASTEXITCODE; foreach ($browser in 'chromium','firefox','webkit') { $dir = 'output/' + $browser; New-Item -ItemType Directory -Force $dir | Out-Null; docker compose cp ($browser + ':/app/output/.') $dir; if ($LASTEXITCODE -or !(Test-Path ($dir + '/jenkins.xml')) -or (docker wait ('codeceptjs-local-' + $browser + '-1')) -ne '0') { $failed = 1 } } } finally { docker compose down }; exit $failed\"",
-    "test": "codeceptjs run --steps",
+    "test": "npm run unit && npm run integration && npm run e2e -- -R xunit -O output=output/jenkins.xml",
     "stability": "node tests/stability.js",
-    "smoke": "codeceptjs run --grep @smoke"
+    "smoke": "codeceptjs run --grep @smoke",
+    "unit": "codeceptjs run --config codecept.unit.conf.js -R xunit -O output=output/unit/jenkins.xml",
+    "integration": "codeceptjs run --config codecept.integration.conf.js -R xunit -O output=output/integration/jenkins.xml",
+    "e2e": "codeceptjs run --steps"
   },
   "keywords": [],
   "author": "",
@@ -37,6 +40,7 @@
     "espree": "11.2.0",
     "fast-xml-parser": "5.12.1",
     "globals": "16.5.0",
+    "jsdom": "31.3.0",
     "parse5": "7.3.0",
     "playwright": "^1.66.0"
   }

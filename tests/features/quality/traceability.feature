@@ -1,3 +1,4 @@
+@quality
 Feature: Requirements traceability
   As a reviewer
   I want the coverage report to flag invalid links and count each scenario once
@@ -59,3 +60,13 @@ Feature: Requirements traceability
       | high     | error   | regression | Failed       | Review required                   |
       | high     | passed  | regression | Passed       | Selected checks passed            |
       | high     | missing | smoke      | Out of scope | Smoke passed - regression pending |
+
+  @REQ-TRACE-005 @high
+  Scenario Outline: A passing browser cannot hide a failing <layer> check
+    When a critical browser check passes but a "<layer>" check fails
+    Then the execution status is "Failed" and the recommendation is "Block release"
+
+    Examples:
+      | layer       |
+      | unit        |
+      | integration |

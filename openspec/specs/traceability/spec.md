@@ -45,8 +45,12 @@ The gate SHALL validate risk scores and scenario priorities and require browser 
 ### Requirement: REQ-TRACE-005 Execution evidence
 Risk: high | impact=5 | likelihood=3 | Missing evidence can lead to a false release recommendation.
 
-The report SHALL require all selected browser scenarios and rounds to pass before counting a requirement as passed. It SHALL distinguish missing or skipped checks from failures and exclude unselected smoke requirements from the pass rate.
+The report SHALL require all selected unit, integration and E2E scenarios and browser rounds to pass before counting a requirement as passed. It SHALL distinguish missing or skipped checks from failures and exclude unselected smoke requirements from the pass rate.
 
 #### Scenario: Incomplete browser coverage
 - **WHEN** a critical scenario passes on one browser and is missing on another
 - **THEN** the recommendation blocks release
+
+#### Scenario: Isolate results by layer
+- **WHEN** an E2E scenario passes but a linked unit or integration check fails
+- **THEN** the requirement fails even when the scenario titles match

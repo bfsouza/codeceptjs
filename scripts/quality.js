@@ -73,7 +73,7 @@ function matrix(specs, tests) {
     if (!ids.size) errors.push('Missing requirement tag: ' + test.title)
     for (const id of ids) {
       if (!rows.has(id)) errors.push('Unknown ID ' + id + ' in ' + test.title)
-      else rows.get(id).tests.push({ file: test.file, line: test.line, title: test.title, browser: Boolean(test.browser), smoke: Boolean(smoke) })
+      else rows.get(id).tests.push({ file: test.file, line: test.line, title: test.title, layer: test.layer, browser: Boolean(test.browser), smoke: Boolean(smoke) })
     }
   }
   const requirements = [...rows.values()]
@@ -92,7 +92,7 @@ function report(result) {
     ...result.risk.map(r => ['|', r.level, '|', r.total, '|', r.linked, '|', r.smoke, '|'].join(' ')), '',
     '| ID | Risk (score) | Requirement | Linked scenarios |', '| --- | --- | --- | --- |']
   for (const row of result.requirements) {
-    const titles = row.tests.map(t => escape(t.title) + (t.smoke ? ' (smoke)' : '')).join('<br>') || '**Missing**'
+    const titles = row.tests.map(t => '[' + t.layer + '] ' + escape(t.title) + (t.smoke ? ' (smoke)' : '')).join('<br>') || '**Missing**'
     lines.push('| ' + row.id + ' | ' + (row.risk ? row.risk.level + ' (' + row.risk.score + ')' : 'Invalid') + ' | ' + escape(row.requirement) + ' | ' + titles + ' |')
   }
   if (result.errors.length) lines.push('', ...result.errors.map(e => '- ' + escape(e)))
@@ -106,10 +106,22 @@ function report(result) {
 }
 
 if (require.main === module) {
-  const tests = [
-    ...features(require('../codecept.conf').config).map(test => ({ ...test, browser: true })),
-    ...features(require('../codecept.quality.conf').config)
-  ]
+  const configs = {
+    unit: require('../codecept.unit.conf').config,
+    integration: require('../codecept.integration.conf').config,
+    e2e: require('../codecept.conf').config,
+    quality: require('../codecept.quality.conf').config
+  }
+  const tests = Object.entries(configs).flatMap(([layer, config]) => {
+    const cases = features(config)
+    console.log(layer + ': ' + cases.length)
+    for (const test of cases) {
+      const tags = test.tags.filter(tag => Object.hasOwn(configs, tag.slice(1)))
+      if (tags.length !== 1 || tags[0] !== '@' + layer) throw new Error('Expected @' + layer + ': ' + test.title)
+      if (layer !== 'e2e' && test.tags.includes('@smoke')) throw new Error('Smoke requires E2E: ' + test.title)
+    }
+    return cases.map(test => ({ ...test, layer, browser: layer === 'e2e' }))
+  })
   console.log(tests.length + ' Gherkin scenarios with unambiguous steps')
   if (!process.argv.includes('--gherkin')) {
     const specs = fs.globSync('openspec/specs/*/spec.md').sort().map(file => ({ file, text: fs.readFileSync(file, 'utf8') }))

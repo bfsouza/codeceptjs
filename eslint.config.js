@@ -12,8 +12,8 @@ module.exports = [
     }
   },
   {
-    files: ['tests/steps/*.js'],
-    languageOptions: { globals: { Given: 'readonly', When: 'readonly', Then: 'readonly' } }
+    files: ['tests/steps/**/*.js'],
+    languageOptions: { globals: { After: 'readonly', Given: 'readonly', When: 'readonly', Then: 'readonly' } }
   },
   {
     files: ['tests/pages/*.js'],

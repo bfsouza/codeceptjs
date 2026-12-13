@@ -1,3 +1,4 @@
+@e2e
 Feature: Workshop campaign
   As a visitor
   I want to reserve a seat and control how my signup is tracked

@@ -52,6 +52,7 @@
   <p role="status" data-test-id="msg-group-status"></p>
   <small>Training demo · No payment or real reservation</small>
 </main>
+<script src="workshop.js"></script>
 <script>
   const field = id => document.getElementById(id)
   const session = field('session')
@@ -67,22 +68,17 @@
   document.querySelector('form').onsubmit = event => {
     event.preventDefault()
     const seats = field('seats').valueAsNumber
-    const code = field('promo').value.trim().toUpperCase()
-    if (seats > Number(option().capacity)) {
-      alertBox.textContent = 'Only ' + option().capacity + ' seats available.'
+    const result = workshop.quote(seats, option(), field('promo').value)
+    if (result.error) {
+      alertBox.textContent = result.error
       return
     }
-    if (code && code !== 'LEARN20') {
-      alertBox.textContent = 'Invalid promo code.'
-      return
-    }
-    const subtotal = seats * Number(option().price)
-    const discount = code ? Math.round(subtotal * 0.20) : 0
+    const { subtotal, discount, total } = result
     field('selected').textContent = session.value
     field('quantity').textContent = seats
     field('subtotal').textContent = money(subtotal)
     field('discount').textContent = money(discount)
-    field('total').textContent = money(subtotal - discount)
+    field('total').textContent = money(total)
     field('booking').hidden = true
     field('review').hidden = false
     document.querySelector('#review h2').focus()

@@ -44,3 +44,5 @@ Use semantic camelCase keys. Call page actions or checks from scenarios and step
 Run `npm run selectors:validate` from the project root after installing dependencies. The underlying script is `scripts/check-selectors.cjs` relative to this skill. It compares static demo HTML with literal test selectors. Inspect the rendered DOM for dynamic elements and adjust rules when introducing new component types.
 
 Run the affected scenario or `npm test` for shared elements. Static checks cannot establish visibility or behavior. Report findings in English.
+
+Choose the lowest layer that observes the behavior. Use @unit for demo/workshop.js rules, @integration for local form wiring, @e2e for real browser behavior and @quality for tooling. Keep @smoke on E2E scenarios. Run npm run quality, then npm test. CI runs unit and integration once before the E2E matrix. Keep shared selectors in tests/pages/elements.js.
