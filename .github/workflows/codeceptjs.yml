@@ -71,7 +71,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run "$SUITE" -- -R xunit -O output=output/jenkins.xml
+      # Firefox requires a home directory owned by the container user.
+      - run: |
+          export HOME="$(mktemp -d)"
+          npm run "$SUITE" -- -R xunit -O output=output/jenkins.xml
       - name: Summarize JUnit results
         if: always() && hashFiles('output/jenkins.xml') != ''
         shell: node {0}
