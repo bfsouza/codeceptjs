@@ -1,0 +1,10 @@
+{
+  "LCP_ms": { "max": 2500, "severity": "error" },
+  "CLS": { "max": 0.1, "severity": "error" },
+  "TBT_ms": { "max": 200, "severity": "error" },
+  "FCP_ms": { "max": 1800, "severity": "warning" },
+  "Score": { "min": 90, "severity": "warning" },
+  "JS_bytes": { "max": 300000, "severity": "warning" },
+  "Requests": { "max": 50, "severity": "warning" },
+  "Total_bytes": { "max": 1500000, "severity": "warning" }
+}

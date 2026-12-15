@@ -110,6 +110,7 @@ if (require.main === module) {
     unit: require('../codecept.unit.conf').config,
     integration: require('../codecept.integration.conf').config,
     e2e: require('../codecept.conf').config,
+    performance: require('../codecept.performance.conf').config,
     quality: require('../codecept.quality.conf').config
   }
   const tests = Object.entries(configs).flatMap(([layer, config]) => {

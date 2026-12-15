@@ -155,6 +155,20 @@ pipeline {
             }
         }
 
+        stage('Performance Tests') {
+            steps {
+                catchError(buildResult: 'FAILURE', stageResult: 'FAILURE', catchInterruptions: false) {
+                    bat 'npm run performance -- -R xunit -O output=output/performance/jenkins.xml'
+                }
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'output/performance/**/*', allowEmptyArchive: true
+                    junit testResults: 'output/performance/jenkins.xml', allowEmptyResults: false
+                }
+            }
+        }
+
         stage('Install browser') {
             when { expression { env.USE_DOCKER == 'false' && params.BROWSER in ['firefox', 'webkit'] } }
             steps {

@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "spec": "openspec",
+    "performance": "codeceptjs run --config codecept.performance.conf.js --steps",
     "report": "node scripts/report.js",
     "lint": "eslint tests scripts demo/workshop.js \"codecept*.js\" eslint.config.js .agents/skills/codeceptjs-pom/scripts/check-selectors.cjs --max-warnings 0",
     "selectors:validate": "node .agents/skills/codeceptjs-pom/scripts/check-selectors.cjs",
@@ -33,6 +34,7 @@
     "@cucumber/messages": "35.0.0",
     "@eslint/js": "10.0.1",
     "@fission-ai/openspec": "2.4.0",
+    "@lhci/cli": "0.17.0",
     "allure": "3.34.1",
     "allure-codeceptjs": "3.16.0",
     "axe-core": "^4.14.1",

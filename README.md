@@ -87,3 +87,13 @@ npm run report
 ```
 
 Run the report command even after a browser test failure. CI starts with clean output. When rerunning GitHub Actions, rerun all jobs to collect a complete set of artifacts for the same attempt.
+
+## Front-end performance
+
+Use Node 24, npm ci and an installed Chrome browser. Set CHROME_PATH to its executable if discovery fails. Run npm run quality, then npm run performance. The @performance feature for REQ-PERF-001 serves demo/ on a temporary local HTTP port. It measures index.html and group.html under simulated mobile and desktop conditions. Each page/profile pair runs three times in sequence. These are navigation lab tests. They do not measure real-user INP, backend throughput or production latency.
+
+The gate compares the median of each metric against performance/budgets.json. LCP above 2500 ms, CLS above 0.1 or TBT above 200 ms fails the build. Score below 90, FCP above 1800 ms, script transfer above 300000 bytes, more than 50 requests or total transfer above 1500000 bytes trigger warnings. Missing measurements, the wrong page or profile and unsuccessful document or application script loads fail collection. These initial budgets are project policy. Review them against comparable builds before changing them.
+
+GitHub Actions runs the performance job on its own runner after application checks for PRs, main and manual builds. Select performance-<attempt> under Artifacts or read the job summary. Jenkins runs Performance Tests on the Windows agent before E2E, also during nightly builds. A budget failure fails the build while allowing E2E diagnostics to continue. Performance is separate from the functional Allure and risk reports.
+
+Each build keeps output/performance/summary.md, summary.json, JUnit XML and the per-run HTML and JSON reports in <profile>/<page>/. Compare the same page, profile, Chrome version and runner when investigating changes. No public Lighthouse upload is configured.

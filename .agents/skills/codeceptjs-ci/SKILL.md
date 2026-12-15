@@ -23,3 +23,5 @@ Distinguish test failures from infrastructure and publishing errors. Report comm
 Choose the lowest layer that observes the behavior. Use @unit for demo/workshop.js rules, @integration for local form wiring, @e2e for real browser behavior and @quality for tooling. Keep @smoke on E2E scenarios. Run npm run quality, then npm test. CI runs unit and integration once before the E2E matrix. Keep shared selectors in tests/pages/elements.js.
 
 Verify parallel runs with WORKERS=2 and SUITE=e2e or smoke using npm run e2e:parallel. Check the final Verified line, JUnit and Allure counts against the selected Gherkin scenarios for each browser. Keep stability runs serial within each browser. Avoid concurrent writes to one JUnit file.
+
+Run npm run performance on an idle host with Chrome. Verify four page/profile combinations, three Lighthouse samples per combination and the median thresholds in performance/budgets.json. Review output/performance/summary.md separately from functional reports. Preserve an error for missing evidence and keep lab metrics distinct from field data.

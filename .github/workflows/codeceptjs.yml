@@ -57,6 +57,29 @@ jobs:
           path: output/
           if-no-files-found: error
 
+  performance:
+    needs: application
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Audit mobile and desktop navigation
+        run: npm run performance -- -R xunit -O output=output/performance/jenkins.xml
+      - name: Publish performance budgets
+        if: always() && hashFiles('output/performance/summary.md') != ''
+        run: cat output/performance/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-${{ github.run_attempt }}
+          path: output/performance/
+          if-no-files-found: error
+
   browser:
     needs: application
     runs-on: ubuntu-latest
