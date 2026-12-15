@@ -90,6 +90,8 @@ Run the report command even after a browser test failure. CI starts with clean o
 
 ## Front-end performance
 
+In Jenkins, select **Build with Parameters > SUITE > performance** for Lighthouse alone. After preparation and npm ci, only Performance Tests runs. This manual selection ignores BROWSER, WORKERS, RUN_STABILITY and PUBLISH_HTML. View JUnit in Test Result and download output/performance from Build Artifacts. Scheduled stability builds remain unchanged.
+
 Use Node 24, npm ci and an installed Chrome browser. Set CHROME_PATH to its executable if discovery fails. Run npm run quality, then npm run performance. The @performance feature for REQ-PERF-001 serves demo/ on a temporary local HTTP port. It measures index.html and group.html under simulated mobile and desktop conditions. Each page/profile pair runs three times in sequence. These are navigation lab tests. They do not measure real-user INP, backend throughput or production latency.
 
 The gate compares the median of each metric against performance/budgets.json. LCP above 2500 ms, CLS above 0.1 or TBT above 200 ms fails the build. Score below 90, FCP above 1800 ms, script transfer above 300000 bytes, more than 50 requests or total transfer above 1500000 bytes trigger warnings. Missing measurements, the wrong page or profile and unsuccessful document or application script loads fail collection. These initial budgets are project policy. Review them against comparable builds before changing them.

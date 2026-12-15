@@ -60,9 +60,9 @@ pipeline {
 
     parameters {
         booleanParam(name: 'PUBLISH_HTML', defaultValue: false, description: 'Add a Risk Report link when HTML Publisher is available. Reports are always archived.')
-        booleanParam(name: 'RUN_STABILITY', defaultValue: false, description: 'Repeat the full suite on all Docker browsers, overriding SUITE and BROWSER')
+        booleanParam(name: 'RUN_STABILITY', defaultValue: false, description: 'Repeat the full suite on all Docker browsers, except for performance-only builds')
         choice(name: 'STABILITY_RUNS', choices: ['10', '3', '5'], description: 'Rounds per browser for manual stability builds')
-        choice(name: 'SUITE', choices: ['regression', 'smoke'], description: 'Regression runs all browser scenarios. Smoke runs only @smoke scenarios.')
+        choice(name: 'SUITE', choices: ['regression', 'smoke', 'performance'], description: 'Regression runs all E2E scenarios. Smoke selects @smoke. Performance runs only Lighthouse and ignores browser, worker and stability options.')
         choice(name: 'BROWSER', choices: ['ALL', 'chromium', 'firefox', 'webkit'], description: 'ALL runs three browsers in Docker with memory-aware scheduling')
         choice(name: 'WORKERS', choices: ['2', '1', '3', '4'], description: 'E2E workers per browser. Stability rounds stay serial within each browser.')
     }
@@ -71,8 +71,8 @@ pipeline {
         CI = 'true'
         OPENSPEC_TELEMETRY = '0'
         // npm and Docker Compose use the script name, including on builds queued with the old test option.
-        SUITE_LABEL = "${params.SUITE == 'smoke' ? 'smoke' : 'regression'}"
-        SUITE = "${params.SUITE == 'smoke' ? 'smoke' : 'e2e'}"
+        SUITE_LABEL = "${params.SUITE ?: 'regression'}"
+        SUITE = "${params.SUITE in ['smoke', 'performance'] ? params.SUITE : 'e2e'}"
         BROWSER = "${params.BROWSER ?: 'ALL'}"
         WORKERS = "${params.WORKERS ?: '2'}"
         PATH = "${env.ProgramFiles}\\Docker\\bin;${env.ProgramFiles}\\Docker\\Docker\\resources\\bin;${env.PATH};${env.LOCALAPPDATA}\\Programs\\DockerDesktop\\resources\\bin"
@@ -86,10 +86,14 @@ pipeline {
                 }
                 script {
                     def nightly = currentBuild.getBuildCauses('hudson.triggers.TimerTrigger$TimerTriggerCause').size() > 0
-                    env.STABILITY = (nightly || params.RUN_STABILITY) ? 'true' : 'false'
+                    def performanceOnly = !nightly && params.SUITE == 'performance'
+                    env.PERFORMANCE_ONLY = performanceOnly.toString()
+                    env.STABILITY = (nightly || (!performanceOnly && params.RUN_STABILITY)) ? 'true' : 'false'
                     env.STABILITY_RUNS = nightly ? '10' : (params.STABILITY_RUNS ?: '10')
-                    env.USE_DOCKER = (env.STABILITY == 'true' || env.BROWSER == 'ALL') ? 'true' : 'false'
-                    if (env.STABILITY == 'true') {
+                    env.USE_DOCKER = !performanceOnly && (env.STABILITY == 'true' || env.BROWSER == 'ALL') ? 'true' : 'false'
+                    if (performanceOnly) {
+                        currentBuild.displayName = "#${env.BUILD_NUMBER} Performance"
+                    } else if (env.STABILITY == 'true') {
                         currentBuild.displayName = "#${env.BUILD_NUMBER} Stability x${env.STABILITY_RUNS}"
                     }
                 }
@@ -122,6 +126,7 @@ pipeline {
         }
 
         stage('Quality Gates') {
+            when { expression { env.PERFORMANCE_ONLY != 'true' } }
             parallel {
                 stage('ESLint') {
                     steps { bat 'npm run lint' }
@@ -155,6 +160,7 @@ pipeline {
         }
 
         stage('Unit Tests') {
+            when { expression { env.PERFORMANCE_ONLY != 'true' } }
             steps {
                 bat 'npm run unit'
             }
@@ -166,6 +172,7 @@ pipeline {
             }
         }
         stage('Integration Tests') {
+            when { expression { env.PERFORMANCE_ONLY != 'true' } }
             steps { bat 'npm run integration' }
             post {
                 always {
@@ -190,14 +197,14 @@ pipeline {
         }
 
         stage('Install browser') {
-            when { expression { env.USE_DOCKER == 'false' && params.BROWSER in ['firefox', 'webkit'] } }
+            when { expression { env.PERFORMANCE_ONLY != 'true' && env.USE_DOCKER == 'false' && params.BROWSER in ['firefox', 'webkit'] } }
             steps {
                 bat 'npx playwright install "%BROWSER%"'
             }
         }
 
         stage('E2E Tests') {
-            when { expression { env.USE_DOCKER == 'false' } }
+            when { expression { env.PERFORMANCE_ONLY != 'true' && env.USE_DOCKER == 'false' } }
             steps {
                 script { env.E2E_STARTED = 'true' }
                 bat '''
@@ -258,7 +265,9 @@ pipeline {
     post {
         always {
             script {
-                if (env.E2E_STARTED == 'true') {
+                if (env.PERFORMANCE_ONLY == 'true') {
+                    echo 'Performance-only build. See the Performance Tests stage for Lighthouse results.'
+                } else if (env.E2E_STARTED == 'true') {
                     publishReports()
                 } else {
                     echo 'E2E did not start. Skipping consolidated reports. See the first failed stage.'
