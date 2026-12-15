@@ -96,6 +96,27 @@ pipeline {
             }
         }
 
+        stage('Check Docker') {
+            when { expression { env.USE_DOCKER == 'true' } }
+            steps {
+                script {
+                    int status = bat(returnStatus: true, script: 'docker version')
+                    for (int attempt = 1; status != 0 && attempt <= 6; attempt++) {
+                        sleep time: 5, unit: 'SECONDS'
+                        status = bat(returnStatus: true, script: 'docker version')
+                    }
+                    if (status != 0) {
+                        error('Docker Engine unavailable. Start Docker Desktop on the Windows agent and verify docker version under the Jenkins service account.')
+                    }
+                }
+                bat 'docker compose version'
+                bat 'docker buildx version'
+                script {
+                    env.BROWSER_MODE = bat(returnStdout: true, script: '@node scripts/docker-tests.js --mode').trim()
+                    echo "Docker browser scheduling: ${env.BROWSER_MODE}"
+                }
+            }
+        }
         stage('Install dependencies') {
             steps { bat 'npm ci' }
         }
@@ -135,7 +156,6 @@ pipeline {
 
         stage('Unit Tests') {
             steps {
-                script { env.STARTED_TESTS = 'true' }
                 bat 'npm run unit'
             }
             post {
@@ -179,6 +199,7 @@ pipeline {
         stage('E2E Tests') {
             when { expression { env.USE_DOCKER == 'false' } }
             steps {
+                script { env.E2E_STARTED = 'true' }
                 bat '''
                     @if "%BROWSER%"=="chromium" set "CHANNEL=chrome"
                     npm run e2e:parallel
@@ -187,18 +208,6 @@ pipeline {
             post {
                 always {
                     junit testResults: 'output/jenkins.xml', allowEmptyResults: currentBuild.currentResult == 'FAILURE'
-                }
-            }
-        }
-        stage('Check Docker') {
-            when { expression { env.USE_DOCKER == 'true' } }
-            steps {
-                bat 'docker version'
-                bat 'docker compose version'
-                bat 'docker buildx version'
-                script {
-                    env.BROWSER_MODE = bat(returnStdout: true, script: '@node scripts/docker-tests.js --mode').trim()
-                    echo "Docker browser scheduling: ${env.BROWSER_MODE}"
                 }
             }
         }
@@ -212,6 +221,7 @@ pipeline {
             when { expression { env.USE_DOCKER == 'true' } }
             steps {
                 script {
+                    env.E2E_STARTED = 'true'
                     if (env.BROWSER_MODE == 'sequential') {
                         for (String browser : ['chromium', 'firefox', 'webkit']) {
                             catchError(buildResult: 'FAILURE', stageResult: 'FAILURE', catchInterruptions: false) {
@@ -248,8 +258,13 @@ pipeline {
     post {
         always {
             script {
-                if (env.STARTED_TESTS == 'true') {
+                if (env.E2E_STARTED == 'true') {
                     publishReports()
+                } else {
+                    echo 'E2E did not start. Skipping consolidated reports. See the first failed stage.'
+                    if (currentBuild.currentResult == 'SUCCESS') {
+                        error('Expected E2E tests to run.')
+                    }
                 }
             }
         }
